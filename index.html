@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
+      data-i18n-attr="content:meta.description"
       content="Shail K Patel, AI Engineer. Founding ML Engineer at RestaurantPilot.ai, building production RAG, document extraction, and agent systems."
     />
     <meta name="author" content="Shail K Patel" />
@@ -56,7 +57,53 @@
     <link rel="me" href="https://github.com/shail-k-patel" />
     <link rel="me" href="https://www.youtube.com/@Shail_K_Patel" />
 
-    <title>Shail K Patel | AI Engineer</title>
+    <title data-i18n="meta.title">Shail K Patel | AI Engineer</title>
+
+    <!-- i18n boot: choose the language before first paint and start fetching its
+         dictionary in parallel with the CSS. Order: ?lang= > saved choice > browser > en.
+         All languages show in the dropdown; ready: false ones keep the English text and
+         are never auto-picked from the browser language.
+         To ship a language: add i18n/<code>.json, then set ready: true below. -->
+    <script>
+      (function () {
+        var langs = [
+          { code: "en", name: "English", ready: true },
+          { code: "de", name: "Deutsch", ready: true },
+          { code: "fr", name: "Français", ready: true },
+          { code: "es", name: "Español", ready: true },
+          { code: "nl", name: "Nederlands", ready: true },
+          { code: "pt", name: "Português", ready: true },
+          { code: "it", name: "Italiano", ready: true },
+          { code: "ja", name: "日本語", ready: true },
+          { code: "ko", name: "한국어", ready: true }
+        ];
+        function codes(list) { return list.map(function (l) { return l.code; }); }
+        var all = codes(langs);
+        var ready = codes(langs.filter(function (l) { return l.ready; }));
+        function norm(v) { return String(v || "").toLowerCase().split("-")[0]; }
+        var lang = "en";
+        try {
+          // Explicit choices may be any listed language; browser hints only translated ones
+          var explicit = [new URLSearchParams(location.search).get("lang"), localStorage.getItem("lang")];
+          var browser = navigator.languages || [navigator.language];
+          var hit = explicit.map(norm).filter(function (c) { return all.indexOf(c) !== -1; })[0] ||
+            browser.map(norm).filter(function (c) { return ready.indexOf(c) !== -1; })[0];
+          if (hit) lang = hit;
+        } catch (e) {}
+        var cfg = (window.I18N = { v: "20261128", langs: langs, lang: lang, dict: null });
+        if (ready.indexOf(lang) !== -1 && lang !== "en") {
+          var root = document.documentElement;
+          root.lang = lang;
+          root.classList.add("i18n-pending");
+          cfg.dict = fetch("i18n/" + lang + ".json?v=" + cfg.v).then(function (r) {
+            if (!r.ok) throw new Error(r.status);
+            return r.json();
+          });
+          // Never leave the page hidden if the dictionary is slow or missing
+          setTimeout(function () { root.classList.remove("i18n-pending"); }, 1500);
+        }
+      })();
+    </script>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,7 +117,7 @@
     />
 
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="css/style.css?v=20261003b" />
+    <link rel="stylesheet" href="css/style.css?v=20261128" />
 
 <!-- Favicon + Performance Preload -->
     <link rel="apple-touch-icon" sizes="180x180" href="assets/images/favicon_io/apple-touch-icon.png">
@@ -94,15 +141,22 @@
             Shail K Patel
           </div> -->
 <div class="flex-1 justify-center hidden lg:flex space-x-8">
-            <a href="#hero" class="nav-link active" data-section="hero">Home</a>
-            <a href="#experience" class="nav-link" data-section="experience">Experience</a>
-            <a href="#research" class="nav-link" data-section="research">Publications</a>
-            <a href="#projects" class="nav-link" data-section="projects">Projects</a>
-            <a href="#certificates" class="nav-link" data-section="certificates">Certificates</a>
-            <a href="#skills" class="nav-link" data-section="skills">Skills</a>
-            <a href="#contact" class="nav-link" data-section="contact">Contact</a>
+            <a href="#hero" class="nav-link active" data-section="hero" data-i18n="nav.home">Home</a>
+            <a href="#experience" class="nav-link" data-section="experience" data-i18n="nav.experience">Experience</a>
+            <a href="#research" class="nav-link" data-section="research" data-i18n="nav.publications">Publications</a>
+            <a href="#projects" class="nav-link" data-section="projects" data-i18n="nav.projects">Projects</a>
+            <a href="#certificates" class="nav-link" data-section="certificates" data-i18n="nav.education">Education</a>
+            <a href="#skills" class="nav-link" data-section="skills" data-i18n="nav.skills">Skills</a>
           </div>
           <div class="flex items-center gap-4 ml-auto">
+            <!-- Language switcher (options filled by js/i18n.js) -->
+            <div class="lang-switch">
+              <button type="button" class="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Language: English">
+                <span class="lang-btn-code">EN</span>
+                <svg class="lang-btn-chev" width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><path d="M1 2.75 4 5.75 7 2.75" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <ul class="lang-menu" role="listbox" aria-label="Language" tabindex="-1"></ul>
+            </div>
             <!-- Theme Toggle Switch -->
             <div class="theme-toggle-container">
               <input type="checkbox" id="theme-toggle" class="theme-toggle-input">
@@ -114,7 +168,7 @@
               </label>
             </div>
             <!-- Mobile Menu Button -->
-            <button id="mobile-menu-btn" class="lg:hidden" aria-label="Toggle menu">
+            <button id="mobile-menu-btn" class="lg:hidden" aria-label="Toggle menu" data-i18n-attr="aria-label:nav.toggle_menu">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <rect y="4" width="20" height="1.5" rx="0.75" fill="currentColor"/>
                 <rect y="9.25" width="20" height="1.5" rx="0.75" fill="currentColor"/>
@@ -127,13 +181,12 @@
       <!-- Mobile Menu -->
       <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-gray-200">
         <div class="px-6 py-4 space-y-4">
-          <a href="#hero" class="block nav-link">Home</a>
-          <a href="#experience" class="block nav-link">Experience</a>
-          <a href="#research" class="block nav-link">Publications</a>
-          <a href="#projects" class="block nav-link">Projects</a>
-          <a href="#certificates" class="block nav-link">Certificates</a>
-            <a href="#skills" class="block nav-link">Skills</a>
-          <a href="#contact" class="block nav-link">Contact</a>
+          <a href="#hero" class="block nav-link" data-i18n="nav.home">Home</a>
+          <a href="#experience" class="block nav-link" data-i18n="nav.experience">Experience</a>
+          <a href="#research" class="block nav-link" data-i18n="nav.publications">Publications</a>
+          <a href="#projects" class="block nav-link" data-i18n="nav.projects">Projects</a>
+          <a href="#certificates" class="block nav-link" data-i18n="nav.education">Education</a>
+            <a href="#skills" class="block nav-link" data-i18n="nav.skills">Skills</a>
         </div>
       </div>
     </nav>
@@ -147,38 +200,119 @@
         <div class="shape shape-4"></div>
       </div>
       
-      <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
-        <div class="text-center md:text-left space-y-8">
-          <div class="hero-text-container">
+      <div class="hero-grid max-w-7xl mx-auto px-6">
+        <!-- Left: who I am and what I have done -->
+        <div class="hero-main text-center md:text-left">
+          <!-- Name with the two main actions beside it -->
+          <div class="hero-text-container hero-head">
             <h1 class="hero-title">
-              <span class="name-first block text-6xl md:text-8xl mb-4">Shail K</span>
-              <span class="name-last block text-6xl md:text-8xl">Patel</span>
+              <span class="name-first block text-5xl md:text-7xl mb-2">Shail K</span>
+              <span class="name-last block text-5xl md:text-7xl">Patel</span>
             </h1>
+            <div class="hero-actions">
+              <a href="/resume" target="_blank" class="btn-3d btn-primary">
+                <span data-i18n="hero.resume">Resume</span>
+              </a>
+              <a href="#projects" class="btn-3d btn-secondary">
+                <span data-i18n="hero.projects">Projects</span>
+              </a>
+            </div>
           </div>
-          
-          <p class="hero-subtitle text-xl md:text-2xl text-gray-600 leading-relaxed max-w-2xl">
-            <span class="highlight">AI Engineer</span>. Shipped <span class="highlight">two production systems</span> before graduating.
+
+          <!-- Each phrase links to the section that backs it up and reads as plain text.
+               On devices with hover, a card below it previews that section. -->
+          <p class="hero-subtitle text-xl md:text-2xl leading-relaxed max-w-2xl" data-i18n-tpl="hero.tagline">
+            <span class="hero-tip" data-slot="stack"><a href="#skills" class="hero-link highlight" aria-describedby="tip-stack" data-i18n="hero.ai_engineer">AI Engineer</a><span class="tip-card" id="tip-stack" role="tooltip">
+                <span class="tip-eyebrow" data-i18n="hero.tech_stack">Tech stack</span>
+                <span class="tip-chips">
+                  <span>LangGraph</span><span>LangChain</span><span>MCP</span><span>RAG</span>
+                  <span>LLM APIs</span><span data-i18n="hero.guardrails">Guardrails</span><span data-i18n="hero.evals">Evals</span><span>Python</span>
+                  <span>FastAPI</span><span>Docker</span><span>CI/CD</span>
+                </span></span></span>. Shipped
+            <span class="hero-tip" data-slot="work"><a href="#experience" class="hero-link highlight" aria-describedby="tip-work" data-i18n="hero.2_production_systems">2 production systems</a><span class="tip-card" id="tip-work" role="tooltip">
+                <span class="tip-eyebrow" data-i18n="hero.experience">Experience</span>
+                <span class="tip-row">
+                  <b data-i18n="hero.founding_ml_engineer_restaurantpilot_ai">Founding ML Engineer, RestaurantPilot.ai</b>
+                  <span data-i18n-tpl="hero.tip_date_rp">Nov 2025 – present · <span class="tip-duration" data-slot="dur" data-start="2025-11"></span></span>
+                </span>
+                <span class="tip-row">
+                  <b>ML Engineer, Get My Space</b>
+                  <span data-i18n-tpl="hero.tip_date_gms">Jan 2025 – Jun 2025 · <span class="tip-duration" data-slot="dur" data-start="2025-01" data-end="2025-06"></span></span>
+                </span></span></span> and
+            <span class="hero-tip" data-slot="papers"><a href="#research" class="hero-link highlight" aria-describedby="tip-papers" data-i18n="hero.2_papers">2 papers</a><span class="tip-card tip-card-wide" id="tip-papers" role="tooltip">
+                <span class="tip-eyebrow" data-i18n="hero.publications">Publications</span>
+                <span class="tip-row">
+                  <b>A Two-Stage, Leakage-Aware Framework for Early Academic Risk Detection</b>
+                  <span data-i18n="hero.flags_engineering_students_heading_for">Flags engineering students heading for academic decline early, with ML built so no future data leaks into its predictions.</span>
+                </span>
+                <span class="tip-row">
+                  <b>Opportunity Outweighs Necessity in New Business Registration</b>
+                  <span data-i18n="hero.tip_paper_regions">Across 96 French regions over 10 years, income and education drive new businesses far more than unemployment does.</span>
+                </span></span></span> before
+            <a href="#education" class="hero-link" data-slot="grad" data-i18n="hero.graduating">graduating</a>.
           </p>
-          
-          <div class="flex flex-wrap gap-4 justify-center md:justify-start">
-            <a href="#contact" class="btn-3d btn-primary">
-              <span>Connect</span>
-            </a>
-            <a href="/resume" target="_blank" class="btn-3d btn-secondary">
-              <span>Resume</span>
-            </a>
-          </div>
+
+          <!-- Highlights: each card jumps to the matching experience or project -->
+          <ul class="hero-points">
+            <li>
+              <a href="#exp-restaurantpilot" class="hero-point">
+                <span class="hp-where" data-i18n="hero.founding_ml_engineer_restaurantpilot_ai_2">Founding ML Engineer · RestaurantPilot.ai</span>
+                <span class="hp-hook" data-i18n-html="hero.hook_rp">Shipped AI agents, RAG and a voice agent to production; <em>cut LLM tokens 75%</em>.</span>
+                <span class="hp-more" data-i18n-html="hero.read_more">Read more <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li>
+              <a href="#exp-getmyspace" class="hero-point">
+                <span class="hp-where" data-i18n="hero.ml_engineer_get_my_space">ML Engineer · Get My Space</span>
+                <span class="hp-hook" data-i18n-html="hero.hook_gms">Real-time number plate reading from live cameras, <em>73% more accurate</em>.</span>
+                <span class="hp-more" data-i18n-html="hero.read_more">Read more <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li>
+              <a href="#project-opentowork" class="hero-point">
+                <span class="hp-where" data-i18n="hero.project_open_to_work">Project · Open to Work</span>
+                <span class="hp-hook" data-i18n-html="hero.hook_otw">Multi-agent RAG resume builder; <em>LLM judge catches 93% of unsupported claims</em>.</span>
+                <span class="hp-more" data-i18n-html="hero.see_project">See the project <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+          </ul>
+
         </div>
-        
-        <div class="flex justify-center">
-          <div class="profile-container hidden lg:block">
+
+        <!-- Right: photo, with the ways to reach me right under it -->
+        <div id="contact" class="hero-side">
+          <div class="profile-container">
             <div class="profile-image-wrapper">
               <img
                 src="assets/images/profile-pic.png"
-                alt="Shail K Patel Profile"
+                alt="Shail K Patel"
                 class="profile-image"
               />
             </div>
+          </div>
+
+          <div class="contact-links hero-contact">
+            <a href="mailto:shailpatel.connect@gmail.com?subject=Hiring%20Inquiry:%20Machine%20Learning%20Role&body=Hi%20Shail,%20I%20came%20across%20your%20portfolio%20and%20am%20interested%20in%20discussing%20a%20potential%20opportunity.%20Can%20we%20schedule%20a%20call?" class="contact-link-row">
+              <div class="contact-link-info">
+                <span class="contact-link-label" data-i18n="hero.email">Email</span>
+                <span class="contact-link-desc">shailpatel.connect@gmail.com</span>
+              </div>
+              <span class="contact-link-arrow">↗</span>
+            </a>
+            <a href="https://www.linkedin.com/in/shailkpatel/" target="_blank" rel="noopener noreferrer" class="contact-link-row">
+              <div class="contact-link-info">
+                <span class="contact-link-label">LinkedIn</span>
+                <span class="contact-link-desc">shailkpatel</span>
+              </div>
+              <span class="contact-link-arrow">↗</span>
+            </a>
+            <a href="https://github.com/ShailKPatel" target="_blank" rel="noopener noreferrer" class="contact-link-row">
+              <div class="contact-link-info">
+                <span class="contact-link-label">GitHub</span>
+                <span class="contact-link-desc">ShailKPatel</span>
+              </div>
+              <span class="contact-link-arrow">↗</span>
+            </a>
           </div>
         </div>
       </div>
@@ -188,55 +322,55 @@
     <section id="experience" class="py-6 bg-gray-50 dark:bg-gray-900">
       <div class="max-w-7xl mx-auto px-6 mb-20">
         <div class="text-center mb-16">
-          <h2 class="section-title text-black dark:text-white">EXPERIENCE</h2>
+          <h2 class="section-title text-black dark:text-white" data-i18n="exp.experience">EXPERIENCE</h2>
           <!-- <p class="text-xl text-gray-600 dark:text-gray-300 mt-4">My professional experience and roles</p> -->
         </div>
         
         <div class="space-y-8 w-full">
 
           <!-- Experience 1 -->
-          <div class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6 md:p-8 reveal">
+          <div id="exp-restaurantpilot" class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6 md:p-8 reveal">
             <div class="mb-6">
               <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                  <h3 class="text-3xl font-bold text-black dark:text-white experience-title">RestaurantPilot.ai (Restaurant Tech Startup)</h3>
-                  <h4 class="role-title text-xl font-semibold text-black dark:text-white mb-2">Founding Machine Learning Engineer</h4>
-                  <div class="text-gray-500 dark:text-gray-400">Seattle, USA (Remote)</div>
+                  <h3 class="text-3xl font-bold text-black dark:text-white experience-title" data-i18n="exp.restaurantpilot_ai_restaurant_tech_startup">RestaurantPilot.ai (Restaurant Tech Startup)</h3>
+                  <h4 class="role-title text-xl font-semibold text-black dark:text-white mb-2" data-i18n="exp.founding_machine_learning_engineer">Founding Machine Learning Engineer</h4>
+                  <div class="text-gray-500 dark:text-gray-400" data-i18n="exp.seattle_usa_remote">Seattle, USA (Remote)</div>
                 </div>
-                <div class="project-date date-top-right text-gray-500 dark:text-gray-400">Nov. 2025 – present</div>
+                <div class="project-date date-top-right text-gray-500 dark:text-gray-400" data-i18n="exp.nov_2025_present">Nov. 2025 – present</div>
               </div>
             </div>
 
             <div class="project-content">
               <ul class="project-features text-gray-600 dark:text-gray-300">
-                <li>Built production RAG with hybrid vector and keyword retrieval and fused reranking over ChromaDB and MongoDB Atlas Vector Search.</li>
-                <li>Own 5 LLM extraction pipelines pairing OCR and PDF parsing with schema-constrained structured output; cut per-invoice inference cost 75% and LLM call latency 59%.</li>
-                <li>Built a tool-calling agent loop over 38 internal tools and a provider-agnostic layer routing across multiple LLM providers; lead a 4-person team across ML, backend, and frontend.</li>
+                <li data-i18n="exp.took_llm_agents_and_a">Took LLM agents and a RAG chatbot from zero to production.</li>
+                <li data-i18n="exp.added_guardrails_so_the_chatbot">Added guardrails so the chatbot stays reliable and on topic.</li>
+                <li data-i18n="exp.cut_llm_token_use_by">Cut LLM token use by 75% by tuning each call's model and limits.</li>
+                <li data-i18n="exp.built_the_django_apis_and">Built the Django APIs and TypeScript app that serve the AI features.</li>
+                <li data-i18n="exp.built_a_voice_agent_that">Built a voice agent that answers customer calls, safe from prompt injection.</li>
+                <li data-i18n="exp.worked_with_sales_to_turn">Worked with sales to turn restaurant owners' feedback into AI features.</li>
               </ul>
             </div>
           </div>
 
 
           <!-- Experience 2 -->
-          <div class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6 md:p-8 reveal">
+          <div id="exp-getmyspace" class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6 md:p-8 reveal">
             <div class="mb-6">
               <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                  <h3 class="text-3xl font-bold text-black dark:text-white experience-title">GET MY SPACE (Parking Management Startup)</h3>
-                  <h4 class="role-title text-xl font-semibold text-black dark:text-white mb-2">Machine Learning Engineer</h4>
-                  <div class="text-gray-500 dark:text-gray-400">Ahmedabad, India</div>
+                  <h3 class="text-3xl font-bold text-black dark:text-white experience-title" data-i18n="exp.get_my_space_parking_management">GET MY SPACE (Parking Management Startup)</h3>
+                  <h4 class="role-title text-xl font-semibold text-black dark:text-white mb-2" data-i18n="exp.machine_learning_engineer">Machine Learning Engineer</h4>
+                  <div class="text-gray-500 dark:text-gray-400" data-i18n="exp.ahmedabad_india">Ahmedabad, India</div>
                 </div>
-                <div class="project-date date-top-right text-gray-500 dark:text-gray-400">Jan. 2025 – Jun. 2025</div>
+                <div class="project-date date-top-right text-gray-500 dark:text-gray-400" data-i18n="exp.jan_2025_jun_2025">Jan. 2025 – Jun. 2025</div>
               </div>
             </div>
             <div class="project-content">
               <ul class="project-features text-gray-600 dark:text-gray-300">
-                <li class="flex items-start">
-                    Built a real-time ANPR pipeline over live camera feeds, with format-validated fallback across multiple recognition models, improving accuracy 73%.
-                </li>
-                <li class="flex items-start">
-                    Designed the system’s architecture and deployed computer vision models behind production APIs, cutting recognition latency 34%.
-                </li>
+                <li data-i18n="exp.made_the_parking_system_read">Made the parking system read number plates from live cameras in real time.</li>
+                <li data-i18n="exp.raised_plate_reading_accuracy_by">Raised plate-reading accuracy by 73% with fallback across several models.</li>
+                <li data-i18n="exp.sped_up_the_python_inference">Sped up the Python inference pipeline, served through APIs with MongoDB.</li>
               </ul>
             </div>
 
@@ -250,13 +384,13 @@
 <section id="research" class="py-6 bg-white dark:bg-gray-900">
   <div class="mx-auto px-20 mb-20">
     <div class="text-center mb-16">
-      <h2 class="section-title text-black dark:text-white">PUBLICATIONS</h2>
+      <h2 class="section-title text-black dark:text-white" data-i18n="pub.publications">PUBLICATIONS</h2>
     </div>
 
-    <div class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+    <div id="paper-predictgrad" class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6">
     <div class="paper-source-row">
-      <span class="paper-source-label">Source Project</span>
-      <a href="#projects" class="paper-source-link">PredictGrad →</a>
+      <span class="paper-source-label" data-i18n="pub.source_project">Source Project</span>
+      <a href="#project-predictgrad" class="paper-source-link">PredictGrad →</a>
     </div>
     <h3 class="paper-title text-3xl font-bold text-black dark:text-white experience-title" style="margin-bottom: 2rem;">
       A Two-Stage, Leakage-Aware Framework for Early Academic Risk Detection in Undergraduate Engineering Cohorts
@@ -268,39 +402,89 @@
         <!-- Left half: keywords + bullets only -->
         <div>
          <div class="project-tech">
-              <span class="tech-tag bg-gray-200 dark:bg-gray-700 dark:text-gray-100">Student Performance Prediction, Early Warning Systems, Ensemble Learning, Stacked Classification, Leakage Prevention, SHAP</span>
+              <span class="tech-tag bg-gray-200 dark:bg-gray-700 dark:text-gray-100" data-i18n="pub.student_performance_prediction_early_warning">Student Performance Prediction, Early Warning Systems, Ensemble Learning, Stacked Classification, Leakage Prevention, SHAP</span>
             </div>
           
           <ul class="project-features text-gray-600 dark:text-gray-300">
-            <li>Proposed and implemented a leakage-aware, two-stage ML framework to forecast student academic decline</li>
-            <li>Applied leakage-aware modeling to ensure predictions are temporally valid and unbiased</li>
-            <li>Evaluated 56 regression pipelines per subject (224 total) to benchmark academic performance forecasting methods</li>
-            <li>Tested 50 classification pipelines for risk detection; best-performing stacking ensemble achieved recall 0.657</li>
-            <li>Applied explainability (SHAP) to support model interpretability and trust</li>
+            <li data-i18n="pub.proposed_and_implemented_a_leakage">Proposed and implemented a leakage-aware, two-stage ML framework to forecast student academic decline</li>
+            <li data-i18n="pub.applied_leakage_aware_modeling_to">Applied leakage-aware modeling to ensure predictions are temporally valid and unbiased</li>
+            <li data-i18n="pub.evaluated_56_regression_pipelines_per">Evaluated 56 regression pipelines per subject (224 total) to benchmark academic performance forecasting methods</li>
+            <li data-i18n="pub.tested_50_classification_pipelines_for">Tested 50 classification pipelines for risk detection; best-performing stacking ensemble achieved recall 0.657</li>
+            <li data-i18n="pub.applied_explainability_shap_to_support">Applied explainability (SHAP) to support model interpretability and trust</li>
           </ul>
           <div class="paper-doi">
-            <span class="paper-doi-label">Paper</span>
+            <span class="paper-doi-label" data-i18n="pub.paper">Paper</span>
             <a href="https://doi.org/10.5281/zenodo.19686376" target="_blank" rel="noopener noreferrer" class="doi-link">doi.org/10.5281/zenodo.19686376</a>
           </div>
         </div>
 
-        <!-- Right half: DOI link + PDF Viewer -->
-        <div class="pdf-viewer-container">
+        <!-- Right half: PDF Viewer (js/main.js reads data-pdf) -->
+        <div class="pdf-viewer-container" data-pdf="assets/pdf/PredictGrad.pdf">
         <div class="pdf-stack-wrapper">
           <div class="pdf-stack-shadow shadow-3"></div>
           <div class="pdf-stack-shadow shadow-2"></div>
           <div class="pdf-stack-shadow shadow-1"></div>
-          <canvas id="pdf-canvas" class="pdf-canvas"></canvas>
+          <canvas class="pdf-canvas"></canvas>
         </div>
         <div class="pdf-controls">
-          <span class="pdf-page-indicator" id="pdf-page-indicator">1 / 1</span>
+          <span class="pdf-page-indicator">1 / 1</span>
         </div>
       </div>
-      
+
       </div>
     </div>
   </div>
-  
+
+    <!-- Paper 2: from the Régions Inégales project. TODO: add the DOI and the PDF
+         at assets/pdf/RegionsInegales.pdf (the viewer shows "PDF coming soon"
+         until that file exists). -->
+    <div id="paper-regions" class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6 paper-card-next">
+    <div class="paper-source-row">
+      <span class="paper-source-label" data-i18n="pub.source_project">Source Project</span>
+      <a href="#project-regions" class="paper-source-link">Régions Inégales →</a>
+    </div>
+    <h3 class="paper-title text-3xl font-bold text-black dark:text-white experience-title" style="margin-bottom: 2rem;">
+      Opportunity Outweighs Necessity in New Business Registration: Metropolitan France, 2012–2021
+    </h3>
+
+    <div class="space-y-8" style="margin-top: 2rem;">
+      <div class="publications-grid">
+
+        <div>
+          <div class="project-tech">
+            <span class="tech-tag bg-gray-200 dark:bg-gray-700 dark:text-gray-100" data-i18n="pub.regions_keywords">Regional Entrepreneurship, Firm Creation, Necessity Entrepreneurship, Panel Data, Cross-Validation, Feature Attribution</span>
+          </div>
+
+          <ul class="project-features text-gray-600 dark:text-gray-300">
+            <li data-i18n="pub.regions_tested_theory">Tested the necessity-versus-opportunity theory of entrepreneurship on a panel of 96 French departments over 10 years (960 department-years)</li>
+            <li data-i18n="pub.regions_built_dataset">Built the dataset from official French government sources (INSEE, DREES) with eight socioeconomic predictors and no imputed values</li>
+            <li data-i18n="pub.regions_lodo_validation">Applied leave-one-department-out validation so results are measured on departments the model never saw</li>
+            <li data-i18n="pub.regions_shap_out_of_fold">Computed SHAP attributions strictly out of fold and confirmed the ranking across four model families and clustered linear regressions</li>
+            <li data-i18n="pub.regions_unemployment_finding">Found unemployment ranks among the weakest predictors with a negative sign, while income and education drive business formation</li>
+          </ul>
+          <div class="paper-doi">
+            <span class="paper-doi-label" data-i18n="pub.paper">Paper</span>
+            <span class="doi-link" data-i18n="pub.coming_soon">Coming soon</span>
+          </div>
+        </div>
+
+        <div class="pdf-viewer-container" data-pdf="assets/pdf/RegionsInegales.pdf">
+          <div class="pdf-stack-wrapper">
+            <div class="pdf-stack-shadow shadow-3"></div>
+            <div class="pdf-stack-shadow shadow-2"></div>
+            <div class="pdf-stack-shadow shadow-1"></div>
+            <canvas class="pdf-canvas"></canvas>
+          </div>
+          <div class="pdf-controls">
+            <span class="pdf-page-indicator">1 / 1</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  </div>
 </section>
 
 
@@ -308,7 +492,7 @@
     <section id="projects" class="py-6 bg-gray-50 dark:bg-gray-900">
       <div class="max-w-7xl mx-auto px-6 mb-20">
         <div class="text-center mb-16">
-          <h2 class="section-title text-black dark:text-white">PROJECTS</h2>
+          <h2 class="section-title text-black dark:text-white" data-i18n="proj.projects">PROJECTS</h2>
           <!-- <p class="text-xl text-gray-600 dark:text-gray-300 mt-4">Innovative solutions powered by Machine Learning</p> -->
         </div>
         
@@ -317,12 +501,12 @@
 
 
           <!-- Project 1 -->
-          <div class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6 reveal">
+          <div id="project-opentowork" class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6 reveal">
             <div class="project-header relative h-fit">
               <h3 class="project-title text-2xl font-bold text-black dark:text-white pr-28">Open to Work</h3>
             </div>
             <div class="project-links">
-              <a href="https://github.com/ShailKPatel/Open-to-work" target="_blank" rel="noopener noreferrer" class="project-research-link">Code →</a>
+              <a href="https://github.com/ShailKPatel/Open-to-work" target="_blank" rel="noopener noreferrer" class="project-research-link" data-i18n="proj.code">Code →</a>
             </div>
             <div class="project-tech">
               <span class="tech-tag bg-gray-200 dark:bg-gray-700 dark:text-gray-100">Python, FastAPI, Qdrant, LiteLLM, LaTeX, Docker</span>
@@ -330,9 +514,9 @@
             </div>
             <div class="project-content">
               <ul class="project-features text-gray-600 dark:text-gray-300">
-                <li>Self-hosted app that builds job-tailored resumes from GitHub evidence</li>
-                <li>Hybrid BM25 + embedding search: 0.72 precision@5 vs 0.56 BM25 alone</li>
-                <li>LLM judge catches 40/43 unsupported claims; 97%+ job-field extraction</li>
+                <li data-i18n="proj.self_hosted_app_that_builds">Self-hosted app that builds job-tailored resumes from GitHub evidence</li>
+                <li data-i18n="proj.hybrid_bm25_embedding_search_0">Hybrid BM25 + embedding search: 0.72 precision@5 vs 0.56 BM25 alone</li>
+                <li data-i18n="proj.llm_judge_catches_40_43">LLM judge catches 40/43 unsupported claims; 97%+ job-field extraction</li>
               </ul>
 
             </div>
@@ -340,23 +524,23 @@
 
 
           <!-- Project 2 -->
-          <div class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6 reveal">
+          <div id="project-predictgrad" class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6 reveal">
             <div class="project-header relative h-fit">
               <h3 class="project-title text-2xl font-bold text-black dark:text-white pr-28">PredictGrad</h3>
             </div>
             <div class="project-links">
-              <a href="https://predictgrad.streamlit.app/" target="_blank" rel="noopener noreferrer" class="project-research-link">Live →</a>
-              <a href="https://github.com/ShailKPatel/PredictGrad" target="_blank" rel="noopener noreferrer" class="project-research-link">Code →</a>
-              <a href="#research" class="project-research-link">Paper →</a>
+              <a href="https://predictgrad.streamlit.app/" target="_blank" rel="noopener noreferrer" class="project-research-link" data-i18n="proj.live">Live →</a>
+              <a href="https://github.com/ShailKPatel/PredictGrad" target="_blank" rel="noopener noreferrer" class="project-research-link" data-i18n="proj.code">Code →</a>
+              <a href="#paper-predictgrad" class="project-research-link" data-i18n="proj.paper">Paper →</a>
             </div>
             <div class="project-tech">
-              <span class="tech-tag bg-gray-200 dark:bg-gray-700 dark:text-gray-100">Ensemble Stacking · BayesSearchCV · Voting Regressor · SHAP/XAI · Boruta Feature Selection · Class Imbalance Handling</span>
+              <span class="tech-tag bg-gray-200 dark:bg-gray-700 dark:text-gray-100" data-i18n="proj.ensemble_stacking_bayessearchcv_voting_regressor">Ensemble Stacking · BayesSearchCV · Voting Regressor · SHAP/XAI · Boruta Feature Selection · Class Imbalance Handling</span>
             </div>
             <div class="project-content">
               <ul class="project-features text-gray-600 dark:text-gray-300">
-                <li>Built a full ML pipeline to predict future semester marks and detect academic risk</li>
-                <li>Regression: Voting Regressor (Ridge + Lasso + ElasticNet)</li>
-                <li>Classification: Stacking (CatBoost, LGBM, ExtraTrees)</li>
+                <li data-i18n="proj.built_a_full_ml_pipeline">Built a full ML pipeline to predict future semester marks and detect academic risk</li>
+                <li data-i18n="proj.regression_voting_regressor_ridge_lasso">Regression: Voting Regressor (Ridge + Lasso + ElasticNet)</li>
+                <li data-i18n="proj.classification_stacking_catboost_lgbm_extratrees">Classification: Stacking (CatBoost, LGBM, ExtraTrees)</li>
               </ul>
 
             </div>
@@ -364,22 +548,23 @@
 
 
           <!-- Project 3 -->
-          <div class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6 reveal">
+          <div id="project-regions" class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6 reveal">
             <div class="project-header relative h-fit">
-              <h3 class="project-title text-2xl font-bold text-black dark:text-white pr-28">Régions Inégales: Regional Firm-Creation Attribution Model</h3>
+              <h3 class="project-title text-2xl font-bold text-black dark:text-white pr-28" data-i18n="proj.r_gions_in_gales_regional">Régions Inégales: Regional Firm-Creation Attribution Model</h3>
             </div>
             <div class="project-links">
-              <a href="https://regions-inegales.streamlit.app/" target="_blank" rel="noopener noreferrer" class="project-research-link">Live →</a>
-              <a href="https://github.com/ShailKPatel/Regions-Inegales" target="_blank" rel="noopener noreferrer" class="project-research-link">Code →</a>
+              <a href="https://regions-inegales.streamlit.app/" target="_blank" rel="noopener noreferrer" class="project-research-link" data-i18n="proj.live">Live →</a>
+              <a href="https://github.com/ShailKPatel/Regions-Inegales" target="_blank" rel="noopener noreferrer" class="project-research-link" data-i18n="proj.code">Code →</a>
+              <a href="#paper-regions" class="project-research-link" data-i18n="proj.paper">Paper →</a>
             </div>
             <div class="project-tech">
                 <span class="tech-tag bg-gray-200 dark:bg-gray-700 dark:text-gray-100">Python, XGBoost, SHAP, Pandas, Streamlit</span>
             </div>
             <div class="project-content">
               <ul class="project-features text-gray-600 dark:text-gray-300">
-                <li>Built a decade-long panel from nine official French sources, harmonizing inconsistent schemas across 96 metropolitan departments</li>
-                <li>XGBoost model with leave-one-department-out cross-validation, achieving R² = 0.678 on unseen departments</li>
-                <li>SHAP attribution showed opportunity features (58%) vastly outweighed necessity (20%), with unemployment ranking last</li>
+                <li data-i18n="proj.built_a_decade_long_panel">Built a decade-long panel from nine official French sources, harmonizing inconsistent schemas across 96 metropolitan departments</li>
+                <li data-i18n="proj.xgboost_model_with_leave_one">XGBoost model with leave-one-department-out cross-validation, achieving R² = 0.678 on unseen departments</li>
+                <li data-i18n="proj.shap_attribution_showed_opportunity_features">SHAP attribution showed opportunity features (58%) vastly outweighed necessity (20%), with unemployment ranking last</li>
               </ul>
 
             </div>
@@ -393,49 +578,92 @@
     </section>
 
 
-<!-- Certificates Section -->
+<!-- Education & Certificates Section -->
 <section id="certificates" class="py-6 bg-white dark:bg-gray-900">
-  <div id="certificates-wrapper" class="w-full">
-
-
-    <!-- Header -->
-    <div class="mx-auto px-6 mb-20">
+  <div class="max-w-7xl mx-auto px-6 mb-20">
     <div class="text-center mb-16">
-      <h2 class="section-title text-black dark:text-white">CERTIFICATES</h2>
-      <!-- <p class="text-xl text-gray-600 dark:text-gray-300 mt-4">Research work in machine learning and data-driven solutions</p> -->
+      <h2 class="section-title text-black dark:text-white" data-i18n="edu.education_certificates">EDUCATION &amp; CERTIFICATES</h2>
     </div>
 
-    <!-- Embedding area -->
-    <div class="space-y-8 w-full mt-4 mb-20">
-
-      <div id="certificates-container" class="p-cards bg-white dark:bg-gray-900 rounded-lg p-0 h-70vh w-full">
-        <!-- Mobile: Notion's embedded gallery keeps fixed side padding and crushes cards to a
-             sliver on phones, so link out to the full Notion page instead (shown < 768px via CSS) -->
-        <a href="https://shailkpatel.notion.site/29a5ceb0c23a815fb201fc6adc8ea452?v=29a5ceb0c23a815d95e2000c058f9918" target="_blank" rel="noopener noreferrer" class="cert-mobile-card">
-          <span class="cert-mobile-eyebrow">Notion Gallery</span>
-          <span class="cert-mobile-title">View all certificates</span>
-          <span class="cert-mobile-desc">Courses and credentials, with issuer and date. Opens in a new tab.</span>
-          <span class="cert-mobile-cta">Open gallery <span aria-hidden="true">↗</span></span>
-        </a>
-        <!-- keep wrapper full width (no fixed heights) -->
-        <div class="cert-embed relative w-full h-[90vh] md:h-[90vh] max-h-[90vh] w-full">
-          <iframe 
-
-            src="https://shailkpatel.notion.site/ebd//29a5ceb0c23a815fb201fc6adc8ea452?v=29a5ceb0c23a815d95e2000c058f9918" 
-            width="100%" 
-            height="100%" 
-            style="display: block;"
-            frameborder="0" 
-            allowfullscreen>
-          </iframe>
+    <div class="edu-cert-layout">
+      <!-- Education: degree with a bar showing how far along it is (js/main.js fills it) -->
+      <div id="education" class="edu-panel reveal">
+        <span class="block-eyebrow" data-i18n="edu.education">Education</span>
+        <h3 class="edu-degree" data-i18n="edu.b_e_in_artificial_intelligence">B.E. in Artificial Intelligence &amp; Machine Learning</h3>
+        <div class="edu-school" data-i18n="edu.lj_university_ahmedabad_india">LJ University · Ahmedabad, India</div>
+        <div class="edu-progress" data-start="2023-03" data-end="2027-03">
+          <div class="edu-progress-track"><span class="edu-progress-fill"></span></div>
+          <div class="edu-progress-labels">
+            <span data-i18n="edu.mar_2023">Mar 2023</span>
+            <span class="edu-progress-now"></span>
+            <span data-i18n="edu.mar_2027">Mar 2027</span>
+          </div>
         </div>
       </div>
-    </div>
 
+      <!-- Certificates: the five most relevant to AI engineering roles; the rest
+           are in the Notion gallery. Update "View all N" when the gallery changes. -->
+      <div class="cert-panel reveal">
+        <span class="block-eyebrow" data-i18n="edu.certificates">Certificates</span>
+        <ol class="cert-ledger">
+          <li>
+            <a href="https://www.coursera.org/account/accomplishments/verify/8M41LQ0YUGBH" target="_blank" rel="noopener noreferrer" class="cert-row cert-row--featured">
+              <span class="cert-num">01</span>
+              <span class="cert-body">
+                <span class="cert-title">Claude Certified Developer</span>
+                <span class="cert-meta" data-i18n="edu.coursera_nov_2026">Coursera · Nov 2026</span>
+              </span>
+              <span class="cert-arrow" data-i18n="edu.verify">Verify ↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.coursera.org/account/accomplishments/verify/A3FHGDCP8GZX" target="_blank" rel="noopener noreferrer" class="cert-row">
+              <span class="cert-num">02</span>
+              <span class="cert-body">
+                <span class="cert-title">Introduction to Model Context Protocol</span>
+                <span class="cert-meta" data-i18n="edu.anthropic_nov_2026">Anthropic · Nov 2026</span>
+              </span>
+              <span class="cert-arrow" data-i18n="edu.verify">Verify ↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.coursera.org/account/accomplishments/professional-cert/P9UV92UE05RJ" target="_blank" rel="noopener noreferrer" class="cert-row">
+              <span class="cert-num">03</span>
+              <span class="cert-body">
+                <span class="cert-title">Generative AI for Software Development</span>
+                <span class="cert-meta" data-i18n="edu.deeplearning_ai_nov_2024">DeepLearning.AI · Nov 2024</span>
+              </span>
+              <span class="cert-arrow" data-i18n="edu.verify">Verify ↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.coursera.org/account/accomplishments/verify/26TA5Q6D29DZ" target="_blank" rel="noopener noreferrer" class="cert-row">
+              <span class="cert-num">04</span>
+              <span class="cert-body">
+                <span class="cert-title">Supervised Machine Learning</span>
+                <span class="cert-meta" data-i18n="edu.stanford_apr_2025">Stanford · Apr 2025</span>
+              </span>
+              <span class="cert-arrow" data-i18n="edu.verify">Verify ↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.coursera.org/account/accomplishments/verify/0BBSYQ7EJNDT" target="_blank" rel="noopener noreferrer" class="cert-row">
+              <span class="cert-num">05</span>
+              <span class="cert-body">
+                <span class="cert-title">Python for Data Science, AI &amp; Development</span>
+                <span class="cert-meta" data-i18n="edu.ibm_dec_2024">IBM · Dec 2024</span>
+              </span>
+              <span class="cert-arrow" data-i18n="edu.verify">Verify ↗</span>
+            </a>
+          </li>
+        </ol>
+        <a href="https://shailkpatel.notion.site/29a5ceb0c23a815fb201fc6adc8ea452?v=29a5ceb0c23a815d95e2000c058f9918" target="_blank" rel="noopener noreferrer" class="cert-all-link" data-i18n-html="edu.view_all">
+          View all 38 certificates <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
   </div>
 </section>
-
-
 
 
 
@@ -444,81 +672,118 @@
     <section id="skills" class="py-6 bg-gray-50 dark:bg-gray-900">
       <div class="mx-auto px-6 mb-20">
         <div class="text-center mb-16">
-          <h2 class="section-title text-black dark:text-white">SKILLS</h2>
+          <h2 class="section-title text-black dark:text-white" data-i18n="skills.skills">SKILLS</h2>
           <!-- <p class="text-xl text-gray-600 dark:text-gray-300 mt-4">Research work in machine learning and data-driven solutions</p> -->
         </div>
         
         <div class="skills-grid-container">
+          <!-- Ordered by what AI engineer roles ask for most -->
           <div class="skills-grid">
-            <!-- Column 1: LLM & GenAI -->
+            <!-- Column 1: Agents & Orchestration -->
             <div class="skill-column">
-              <h3 class="column-header">LLM & GenAI</h3>
+              <h3 class="column-header" data-i18n="skills.agents_orchestration">Agents &amp; Orchestration</h3>
+              <p class="column-plain" data-i18n="skills.ai_assistants_that_take_actions">AI assistants that take actions and follow multi-step workflows.</p>
+              <div class="column-divider"></div>
+              <ul class="skills-list">
+                <li class="skill-item">LLM Agents</li>
+                <li class="skill-item">LangGraph</li>
+                <li class="skill-item">LangChain</li>
+                <li class="skill-item">MCP</li>
+                <li class="skill-item" data-i18n="skills.agentic_ai">Agentic AI</li>
+                <li class="skill-item" data-i18n="skills.tool_calling">Tool Calling</li>
+                <li class="skill-item" data-i18n="skills.multi_agent_systems">Multi-Agent Systems</li>
+                <li class="skill-item" data-i18n="skills.human_in_the_loop">Human-in-the-Loop</li>
+                <li class="skill-item" data-i18n="skills.voice_agents">Voice Agents</li>
+              </ul>
+            </div>
+
+            <!-- Column 2: LLMs & GenAI -->
+            <div class="skill-column">
+              <h3 class="column-header" data-i18n="skills.llms_genai">LLMs &amp; GenAI</h3>
+              <p class="column-plain" data-i18n="skills.features_built_on_models_like">Features built on models like Claude, GPT and Gemini.</p>
               <div class="column-divider"></div>
               <ul class="skills-list">
                 <li class="skill-item">LLMs</li>
-                <li class="skill-item">RAG</li>
-                <li class="skill-item">Generative AI</li>
-                <li class="skill-item">Agentic AI</li>
-                <li class="skill-item">Prompt Engineering</li>
-                <li class="skill-item">Structured Extraction</li>
-                <li class="skill-item">Evaluation Datasets</li>
-                <li class="skill-item">LangChain</li>
-                <li class="skill-item">LangGraph</li>
-                <li class="skill-item">LlamaIndex</li>
+                <li class="skill-item" data-i18n="skills.generative_ai">Generative AI</li>
+                <li class="skill-item" data-i18n="skills.ai_chatbots">AI Chatbots</li>
+                <li class="skill-item" data-i18n="skills.prompt_engineering">Prompt Engineering</li>
+                <li class="skill-item" data-i18n="skills.structured_output">Structured Output</li>
+                <li class="skill-item" data-i18n="skills.llm_extraction_pipelines">LLM Extraction Pipelines</li>
+                <li class="skill-item" data-i18n="skills.claude_openai_gemini_apis">Claude, OpenAI &amp; Gemini APIs</li>
                 <li class="skill-item">LiteLLM</li>
                 <li class="skill-item">Hugging Face</li>
-                <li class="skill-item">OpenAI & Gemini APIs</li>
+                <li class="skill-item" data-i18n="skills.claude_code_cursor">Claude Code &amp; Cursor</li>
               </ul>
             </div>
 
-            <!-- Column 2: Retrieval -->
+            <!-- Column 3: RAG & Retrieval -->
             <div class="skill-column">
-              <h3 class="column-header">Retrieval</h3>
+              <h3 class="column-header" data-i18n="skills.rag_retrieval">RAG &amp; Retrieval</h3>
+              <p class="column-plain" data-i18n="skills.ai_that_answers_from_a">AI that answers from a company's own documents, not guesses.</p>
               <div class="column-divider"></div>
               <ul class="skills-list">
+                <li class="skill-item">RAG</li>
+                <li class="skill-item" data-i18n="skills.vector_databases">Vector Databases</li>
+                <li class="skill-item" data-i18n="skills.embeddings">Embeddings</li>
+                <li class="skill-item" data-i18n="skills.hybrid_search_bm25_vectors">Hybrid Search (BM25 + Vectors)</li>
+                <li class="skill-item" data-i18n="skills.reranking">Reranking</li>
+                <li class="skill-item">Qdrant</li>
                 <li class="skill-item">ChromaDB</li>
-                <li class="skill-item">MongoDB Atlas</li>
-                <li class="skill-item">Embeddings</li>
-                <li class="skill-item">Hybrid Retrieval</li>
-                <li class="skill-item">Reranking</li>
+                <li class="skill-item" data-i18n="skills.mongodb_atlas_vector_search">MongoDB Atlas Vector Search</li>
+                <li class="skill-item">LlamaIndex</li>
               </ul>
             </div>
 
-            <!-- Column 3: Backend & Infra -->
+            <!-- Column 4: AI Safety & Evals -->
             <div class="skill-column">
-              <h3 class="column-header">Backend & Infra</h3>
+              <h3 class="column-header" data-i18n="skills.ai_safety_evals">AI Safety &amp; Evals</h3>
+              <p class="column-plain" data-i18n="skills.keeping_ai_answers_accurate_on">Keeping AI answers accurate, on topic and safe, and testing them before release.</p>
+              <div class="column-divider"></div>
+              <ul class="skills-list">
+                <li class="skill-item" data-i18n="skills.ai_safety">AI Safety</li>
+                <li class="skill-item" data-i18n="skills.guardrails">Guardrails</li>
+                <li class="skill-item" data-i18n="skills.content_filtering">Content Filtering</li>
+                <li class="skill-item" data-i18n="skills.prompt_injection_defense">Prompt Injection Defense</li>
+                <li class="skill-item" data-i18n="skills.llm_as_judge">LLM-as-Judge</li>
+                <li class="skill-item" data-i18n="skills.evals_golden_sets">Evals &amp; Golden Sets</li>
+                <li class="skill-item" data-i18n="skills.langsmith_tracing">LangSmith Tracing</li>
+                <li class="skill-item" data-i18n="skills.token_cost_optimization">Token &amp; Cost Optimization</li>
+              </ul>
+            </div>
+
+            <!-- Column 5: Backend & APIs -->
+            <div class="skill-column">
+              <h3 class="column-header" data-i18n="skills.backend_apis">Backend &amp; APIs</h3>
+              <p class="column-plain" data-i18n="skills.the_servers_and_apis_that">The servers and APIs that apps use to talk to the AI.</p>
               <div class="column-divider"></div>
               <ul class="skills-list">
                 <li class="skill-item">Python</li>
                 <li class="skill-item">FastAPI</li>
                 <li class="skill-item">Django</li>
-                <li class="skill-item">REST APIs</li>
-                <li class="skill-item">Docker</li>
-                <li class="skill-item">AWS (S3, Lambda)</li>
-                <li class="skill-item">Git</li>
-                <li class="skill-item">Linux</li>
-                <li class="skill-item">Streamlit</li>
+                <li class="skill-item">RESTful APIs</li>
+                <li class="skill-item">Pydantic</li>
+                <li class="skill-item">TypeScript</li>
+                <li class="skill-item" data-i18n="skills.computer_vision_apis">Computer Vision APIs</li>
               </ul>
             </div>
 
-            <!-- Column 4: Data & ML -->
+            <!-- Column 6: Data, Cloud & DevOps -->
             <div class="skill-column">
-              <h3 class="column-header">Data & ML</h3>
+              <h3 class="column-header" data-i18n="skills.data_cloud_devops">Data, Cloud &amp; DevOps</h3>
+              <p class="column-plain" data-i18n="skills.storing_data_running_in_the">Storing data, running in the cloud, and automating tests and releases.</p>
               <div class="column-divider"></div>
               <ul class="skills-list">
+                <li class="skill-item">SQL</li>
                 <li class="skill-item">PostgreSQL</li>
                 <li class="skill-item">MongoDB</li>
                 <li class="skill-item">Redis</li>
-                <li class="skill-item">SQL</li>
-                <li class="skill-item">NoSQL</li>
-                <li class="skill-item">Pandas</li>
-                <li class="skill-item">NumPy</li>
-                <li class="skill-item">PyTorch</li>
-                <li class="skill-item">Scikit-learn</li>
-                <li class="skill-item">NLP</li>
-                <li class="skill-item">Computer Vision</li>
-                <li class="skill-item">MLOps</li>
-                <li class="skill-item">Model Deployment</li>
+                <li class="skill-item">Docker</li>
+                <li class="skill-item" data-i18n="skills.ci_cd_github_actions">CI/CD (GitHub Actions)</li>
+                <li class="skill-item">DevOps</li>
+                <li class="skill-item">Azure</li>
+                <li class="skill-item">AWS (S3, Lambda)</li>
+                <li class="skill-item">Git</li>
+                <li class="skill-item">Linux</li>
               </ul>
             </div>
           </div>
@@ -528,68 +793,37 @@
 
 
 
-    <!-- Contact Section -->
-    <section id="contact" class="py-6 bg-gray-50 dark:bg-gray-900">
-      <div class="max-w-7xl mx-auto px-6 mb-20">
-        <div class="contact-layout">
 
-          <!-- Left: Statement -->
-          <div class="contact-statement">
-            <span class="contact-eyebrow">Get in touch</span>
-            <h2 class="section-title">Let's Work<br>Together</h2>
-            <p class="contact-body">
-              I'm always excited to build systems that actually matter. If you have a product
-              vision that needs intelligent architecture, or a technical challenge that needs
-              ownership from first principles, let's talk.
-            </p>
-          </div>
 
-          <!-- Right: Link rows -->
-          <div class="contact-links">
-            <a href="mailto:shailpatel.connect@gmail.com?subject=Hiring%20Inquiry:%20Machine%20Learning%20Role&body=Hi%20Shail,%20I%20came%20across%20your%20portfolio%20and%20am%20interested%20in%20discussing%20a%20potential%20opportunity.%20Can%20we%20schedule%20a%20call?" class="contact-link-row">
-              <div class="contact-link-info">
-                <span class="contact-link-label">Email Me</span>
-                <span class="contact-link-desc">shailpatel.connect@gmail.com</span>
-              </div>
-              <span class="contact-link-arrow">↗</span>
-            </a>
-            <a href="https://www.linkedin.com/in/shailkpatel/" target="_blank" rel="noopener noreferrer" class="contact-link-row">
-              <div class="contact-link-info">
-                <span class="contact-link-label">LinkedIn</span>
-                <span class="contact-link-desc">shailkpatel</span>
-              </div>
-              <span class="contact-link-arrow">↗</span>
-            </a>
-            <a href="http://github.com/ShailKPatel" target="_blank" rel="noopener noreferrer" class="contact-link-row">
-              <div class="contact-link-info">
-                <span class="contact-link-label">GitHub</span>
-                <span class="contact-link-desc">shailkpatel</span>
-              </div>
-              <span class="contact-link-arrow">↗</span>
-            </a>
-          </div>
-
-        </div>
-      </div>
-    </section>
+    <!-- Phones hide the top bar: a floating globe button opens the language list as a
+         bottom sheet. Filled and wired by js/i18n.js like the desktop switcher. -->
+    <div class="lang-switch lang-switch--mobile">
+      <button type="button" class="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Language: English">
+        <svg class="lang-btn-globe" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c1.9 1.8 2.8 4 2.8 6.5S9.9 12.7 8 14.5M8 1.5C6.1 3.3 5.2 5.5 5.2 8s.9 4.7 2.8 6.5"/></g></svg>
+        <span class="lang-btn-code">EN</span>
+      </button>
+      <div class="lang-backdrop" aria-hidden="true"></div>
+      <ul class="lang-menu" role="listbox" aria-label="Language" tabindex="-1" data-title="Language" data-i18n-attr="data-title:nav.language"></ul>
+    </div>
 
     <!-- Footer -->
     <footer class="bg-gray-900 text-white py-8">
       <div class="max-w-7xl mx-auto px-6 text-center">
-        <p class="text-gray-400">
-          © <span id="current-year"></span> Shail K Patel. Crafted out of boredom.
+        <p class="text-gray-400" data-i18n-tpl="footer.made">
+          © <span id="current-year" data-slot="year"></span> Shail K Patel. Crafted out of boredom.
         </p>
         <p class="mt-2 text-gray-400 text-sm">
-          <a href="https://github.com/ShailKPatel/shailkpatel.github.io" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">
+          <a href="https://github.com/ShailKPatel/shailkpatel.github.io" target="_blank" rel="noopener noreferrer" class="underline hover:text-white" data-i18n="footer.github_repo">
             GitHub Repo
           </a>
-          &nbsp;|&nbsp; <span>MIT License</span>
+          &nbsp;|&nbsp; <span data-i18n="footer.mit_license">MIT License</span>
         </p>
       </div>
     </footer>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script src="js/main.js?v=20261003"></script>
+    <script src="js/i18n.js?v=20261127c"></script>
+    <script src="js/main.js?v=20261128"></script>
     <script>
       (function () {
         try {

@@ -1,5 +1,11 @@
 document.addEventListener('DOMContentLoaded', function () {
 
+    // Translate a UI string built here; falls back to English when i18n.js is absent
+    const T = function (key, en, vars) {
+        return window.i18nT ? window.i18nT(key, en, vars)
+            : en.replace(/\{(\w+)\}/g, function (all, k) { return vars && k in vars ? vars[k] : all; });
+    };
+
     /* ── Theme Toggle ── */
     // Phones have no top bar (hidden in CSS), so no toggle: always dark there
     const mobileQuery = window.matchMedia('(max-width: 767px)');
@@ -159,17 +165,18 @@ document.addEventListener('DOMContentLoaded', function () {
         if (typeof pdfjsLib !== 'undefined') {
             pdfjsLib.GlobalWorkerOptions.workerSrc =
                 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-            setupPDF();
+            document.querySelectorAll('.pdf-viewer-container[data-pdf]').forEach(setupPDF);
         }
     }
 
-    function setupPDF() {
-        const url = 'assets/pdf/PredictGrad.pdf';
-        const canvas = document.getElementById('pdf-canvas');
-        const indicator = document.getElementById('pdf-page-indicator');
-        const container = document.querySelector('.pdf-viewer-container');
+    // One viewer per paper: each container names its PDF in data-pdf and
+    // holds its own canvas and page indicator. Click to turn the page.
+    function setupPDF(container) {
+        const url = container.getAttribute('data-pdf');
+        const canvas = container.querySelector('.pdf-canvas');
+        const indicator = container.querySelector('.pdf-page-indicator');
 
-        if (!canvas || !indicator || !container) return;
+        if (!url || !canvas || !indicator) return;
 
         const ctx = canvas.getContext('2d');
         let pdfDoc = null;
@@ -210,8 +217,15 @@ document.addEventListener('DOMContentLoaded', function () {
             totalPages = pdf.numPages;
             renderPage(currentPage);
         }).catch(function (err) {
-            console.warn('PDF load error:', err);
-            indicator.textContent = 'PDF unavailable';
+            // A 404 means the paper's PDF has not been added yet
+            const missing = err && err.name === 'MissingPDFException';
+            if (!missing) console.warn('PDF load error:', err);
+            const showError = function () {
+                indicator.textContent = missing ? T('js.pdf_soon', 'PDF coming soon') : T('js.pdf_unavailable', 'PDF unavailable');
+            };
+            showError();
+            document.addEventListener('i18n:change', showError);
+            container.classList.add('pdf-missing');
         });
 
         container.addEventListener('click', nextPage);
@@ -219,6 +233,74 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Init PDF after a short delay to let pdf.js finish loading
     setTimeout(initPDFViewer, 300);
+
+    /* ── Role durations in the hero's experience card ──
+       data-start / data-end are "YYYY-MM"; no end means the role is current.
+       Counted inclusively, as LinkedIn does: Jan to Jun is 6 months. */
+    function renderDurations() {
+    document.querySelectorAll('.tip-duration[data-start]').forEach(function (el) {
+        const parse = function (s) {
+            const parts = s.split('-');
+            return Number(parts[0]) * 12 + Number(parts[1]) - 1;
+        };
+        const now = new Date();
+        const start = parse(el.getAttribute('data-start'));
+        const endAttr = el.getAttribute('data-end');
+        const end = endAttr ? parse(endAttr) : now.getFullYear() * 12 + now.getMonth();
+        const months = Math.max(1, end - start + 1);
+        const y = Math.floor(months / 12);
+        const m = months % 12;
+        const out = [];
+        if (y) out.push(y === 1 ? T('js.yr_one', '{n} yr', { n: y }) : T('js.yr_other', '{n} yrs', { n: y }));
+        if (m) out.push(m === 1 ? T('js.mo_one', '{n} mo', { n: m }) : T('js.mo_other', '{n} mos', { n: m }));
+        el.textContent = out.join(T('js.duration_sep', ' '));
+    });
+    }
+    renderDurations();
+    document.addEventListener('i18n:change', renderDurations);
+
+
+    /* ── Degree progress bar in Education ──
+       data-start / data-end are "YYYY-MM"; fills by how much of the degree has elapsed. */
+    function renderProgress() {
+    document.querySelectorAll('.edu-progress[data-start][data-end]').forEach(function (el) {
+        const parse = function (s) {
+            const parts = s.split('-');
+            return new Date(Number(parts[0]), Number(parts[1]) - 1, 1).getTime();
+        };
+        const start = parse(el.getAttribute('data-start'));
+        const end = parse(el.getAttribute('data-end'));
+        const pct = Math.min(100, Math.max(0, ((Date.now() - start) / (end - start)) * 100));
+        const fill = el.querySelector('.edu-progress-fill');
+        const now = el.querySelector('.edu-progress-now');
+        if (fill) fill.style.width = pct.toFixed(1) + '%';
+        if (now) now.textContent = pct >= 100 ? T('js.graduated', 'Graduated') : T('js.pct_complete', '{n}% complete', { n: Math.round(pct) });
+    });
+    }
+    renderProgress();
+    document.addEventListener('i18n:change', renderProgress);
+
+
+    /* ── Phone language pill ──
+       Tapping the dimmed backdrop closes the sheet (the button toggles it in js/i18n.js).
+       The pill tucks away while scrolling down and returns on scroll up or near the top. */
+    const mobileLang = document.querySelector('.lang-switch--mobile');
+    if (mobileLang) {
+        const langBtn = mobileLang.querySelector('.lang-btn');
+        const langMenu = mobileLang.querySelector('.lang-menu');
+        mobileLang.querySelector('.lang-backdrop').addEventListener('click', function () {
+            if (langMenu.classList.contains('open')) langBtn.click();
+        });
+
+        let lastY = window.scrollY;
+        window.addEventListener('scroll', function () {
+            const y = window.scrollY;
+            if (Math.abs(y - lastY) < 8) return;
+            const tuck = y > lastY && y > 200 && !langMenu.classList.contains('open');
+            mobileLang.classList.toggle('is-tucked', tuck);
+            lastY = y;
+        }, { passive: true });
+    }
 
 });
 

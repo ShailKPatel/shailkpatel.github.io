@@ -90,7 +90,7 @@
             browser.map(norm).filter(function (c) { return ready.indexOf(c) !== -1; })[0];
           if (hit) lang = hit;
         } catch (e) {}
-        var cfg = (window.I18N = { v: "20261128", langs: langs, lang: lang, dict: null });
+        var cfg = (window.I18N = { v: "20261128e", langs: langs, lang: lang, dict: null });
         if (ready.indexOf(lang) !== -1 && lang !== "en") {
           var root = document.documentElement;
           root.lang = lang;
@@ -117,7 +117,7 @@
     />
 
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="css/style.css?v=20261128" />
+    <link rel="stylesheet" href="css/style.css?v=20261128f" />
 
 <!-- Favicon + Performance Preload -->
     <link rel="apple-touch-icon" sizes="180x180" href="assets/images/favicon_io/apple-touch-icon.png">
@@ -143,8 +143,8 @@
 <div class="flex-1 justify-center hidden lg:flex space-x-8">
             <a href="#hero" class="nav-link active" data-section="hero" data-i18n="nav.home">Home</a>
             <a href="#experience" class="nav-link" data-section="experience" data-i18n="nav.experience">Experience</a>
-            <a href="#research" class="nav-link" data-section="research" data-i18n="nav.publications">Publications</a>
             <a href="#projects" class="nav-link" data-section="projects" data-i18n="nav.projects">Projects</a>
+            <a href="#research" class="nav-link" data-section="research" data-i18n="nav.publications">Publications</a>
             <a href="#certificates" class="nav-link" data-section="certificates" data-i18n="nav.education">Education</a>
             <a href="#skills" class="nav-link" data-section="skills" data-i18n="nav.skills">Skills</a>
           </div>
@@ -183,8 +183,8 @@
         <div class="px-6 py-4 space-y-4">
           <a href="#hero" class="block nav-link" data-i18n="nav.home">Home</a>
           <a href="#experience" class="block nav-link" data-i18n="nav.experience">Experience</a>
-          <a href="#research" class="block nav-link" data-i18n="nav.publications">Publications</a>
           <a href="#projects" class="block nav-link" data-i18n="nav.projects">Projects</a>
+          <a href="#research" class="block nav-link" data-i18n="nav.publications">Publications</a>
           <a href="#certificates" class="block nav-link" data-i18n="nav.education">Education</a>
             <a href="#skills" class="block nav-link" data-i18n="nav.skills">Skills</a>
         </div>
@@ -203,18 +203,15 @@
       <div class="hero-grid max-w-7xl mx-auto px-6">
         <!-- Left: who I am and what I have done -->
         <div class="hero-main text-center md:text-left">
-          <!-- Name with the two main actions beside it -->
+          <!-- Name with the Resume button beside it -->
           <div class="hero-text-container hero-head">
             <h1 class="hero-title">
-              <span class="name-first block text-5xl md:text-7xl mb-2">Shail K</span>
-              <span class="name-last block text-5xl md:text-7xl">Patel</span>
+              <span class="name-first">Shail K</span>
+              <span class="name-last">Patel</span>
             </h1>
             <div class="hero-actions">
-              <a href="/resume" target="_blank" class="btn-3d btn-primary">
+              <a href="/resume" target="_blank" class="btn-3d btn-primary btn-resume">
                 <span data-i18n="hero.resume">Resume</span>
-              </a>
-              <a href="#projects" class="btn-3d btn-secondary">
-                <span data-i18n="hero.projects">Projects</span>
               </a>
             </div>
           </div>
@@ -252,27 +249,46 @@
             <a href="#education" class="hero-link" data-slot="grad" data-i18n="hero.graduating">graduating</a>.
           </p>
 
-          <!-- Highlights: each card jumps to the matching experience or project -->
+          <!-- Highlights: the headline number, then where and what. Each row jumps to
+               the matching experience or project. -->
           <ul class="hero-points">
             <li>
               <a href="#exp-restaurantpilot" class="hero-point">
-                <span class="hp-where" data-i18n="hero.founding_ml_engineer_restaurantpilot_ai_2">Founding ML Engineer · RestaurantPilot.ai</span>
-                <span class="hp-hook" data-i18n-html="hero.hook_rp">Shipped AI agents, RAG and a voice agent to production; <em>cut LLM tokens 75%</em>.</span>
-                <span class="hp-more" data-i18n-html="hero.read_more">Read more <span aria-hidden="true">→</span></span>
+                <span class="hp-metric">
+                  <span class="hp-num">75%</span>
+                  <span class="hp-cap" data-i18n="hero.cap_rp">fewer LLM tokens</span>
+                </span>
+                <span class="hp-body">
+                  <span class="hp-where" data-i18n="hero.founding_ml_engineer_restaurantpilot_ai_2">Founding ML Engineer · RestaurantPilot.ai</span>
+                  <span class="hp-hook" data-i18n="hero.hook_rp">Shipped AI agents, RAG and a voice agent to production.</span>
+                </span>
+                <span class="hp-more" aria-hidden="true">→</span>
               </a>
             </li>
             <li>
               <a href="#exp-getmyspace" class="hero-point">
-                <span class="hp-where" data-i18n="hero.ml_engineer_get_my_space">ML Engineer · Get My Space</span>
-                <span class="hp-hook" data-i18n-html="hero.hook_gms">Real-time number plate reading from live cameras, <em>73% more accurate</em>.</span>
-                <span class="hp-more" data-i18n-html="hero.read_more">Read more <span aria-hidden="true">→</span></span>
+                <span class="hp-metric">
+                  <span class="hp-num">73%</span>
+                  <span class="hp-cap" data-i18n="hero.cap_gms">more accurate</span>
+                </span>
+                <span class="hp-body">
+                  <span class="hp-where" data-i18n="hero.ml_engineer_get_my_space">ML Engineer · Get My Space</span>
+                  <span class="hp-hook" data-i18n="hero.hook_gms">Real-time number plate reading from live cameras.</span>
+                </span>
+                <span class="hp-more" aria-hidden="true">→</span>
               </a>
             </li>
             <li>
               <a href="#project-opentowork" class="hero-point">
-                <span class="hp-where" data-i18n="hero.project_open_to_work">Project · Open to Work</span>
-                <span class="hp-hook" data-i18n-html="hero.hook_otw">Multi-agent RAG resume builder; <em>LLM judge catches 93% of unsupported claims</em>.</span>
-                <span class="hp-more" data-i18n-html="hero.see_project">See the project <span aria-hidden="true">→</span></span>
+                <span class="hp-metric">
+                  <span class="hp-num">93%</span>
+                  <span class="hp-cap" data-i18n="hero.cap_otw">unsupported claims caught</span>
+                </span>
+                <span class="hp-body">
+                  <span class="hp-where" data-i18n="hero.project_open_to_work">Project · Open to Work</span>
+                  <span class="hp-hook" data-i18n="hero.hook_otw">Multi-agent RAG resume builder with an LLM judge.</span>
+                </span>
+                <span class="hp-more" aria-hidden="true">→</span>
               </a>
             </li>
           </ul>
@@ -380,8 +396,98 @@
     </section>
 
 
+<!-- Projects Section -->
+    <section id="projects" class="py-6 bg-white dark:bg-gray-900">
+      <div class="max-w-7xl mx-auto px-6 mb-20">
+        <div class="text-center mb-16">
+          <h2 class="section-title text-black dark:text-white" data-i18n="proj.projects">PROJECTS</h2>
+          <!-- <p class="text-xl text-gray-600 dark:text-gray-300 mt-4">Innovative solutions powered by Machine Learning</p> -->
+        </div>
+        
+        <!-- Show one project per row on all screens -->
+        <div class="space-y-8">
+
+
+          <!-- Project 1 -->
+          <div id="project-opentowork" class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6 reveal">
+            <div class="project-header relative h-fit">
+              <h3 class="project-title text-2xl font-bold text-black dark:text-white pr-28">Open to Work</h3>
+            </div>
+            <div class="project-links">
+              <a href="https://github.com/ShailKPatel/Open-to-work" target="_blank" rel="noopener noreferrer" class="project-research-link" data-i18n="proj.code">Code →</a>
+            </div>
+            <div class="project-tech">
+              <span class="tech-tag bg-gray-200 dark:bg-gray-700 dark:text-gray-100">Python, FastAPI, Qdrant, LiteLLM, LaTeX, Docker</span>
+
+            </div>
+            <div class="project-content">
+              <ul class="project-features text-gray-600 dark:text-gray-300">
+                <li data-i18n="proj.self_hosted_app_that_builds">Self-hosted app that builds job-tailored resumes from GitHub evidence</li>
+                <li data-i18n="proj.hybrid_bm25_embedding_search_0">Hybrid BM25 + embedding search: 0.72 precision@5 vs 0.56 BM25 alone</li>
+                <li data-i18n="proj.llm_judge_catches_40_43">LLM judge catches 40/43 unsupported claims; 97%+ job-field extraction</li>
+              </ul>
+
+            </div>
+          </div>
+
+
+          <!-- Project 2 -->
+          <div id="project-predictgrad" class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6 reveal">
+            <div class="project-header relative h-fit">
+              <h3 class="project-title text-2xl font-bold text-black dark:text-white pr-28">PredictGrad</h3>
+            </div>
+            <div class="project-links">
+              <a href="https://predictgrad.streamlit.app/" target="_blank" rel="noopener noreferrer" class="project-research-link" data-i18n="proj.live">Live →</a>
+              <a href="https://github.com/ShailKPatel/PredictGrad" target="_blank" rel="noopener noreferrer" class="project-research-link" data-i18n="proj.code">Code →</a>
+              <a href="#paper-predictgrad" class="project-research-link" data-i18n="proj.paper">Paper →</a>
+            </div>
+            <div class="project-tech">
+              <span class="tech-tag bg-gray-200 dark:bg-gray-700 dark:text-gray-100" data-i18n="proj.ensemble_stacking_bayessearchcv_voting_regressor">Ensemble Stacking · BayesSearchCV · Voting Regressor · SHAP/XAI · Boruta Feature Selection · Class Imbalance Handling</span>
+            </div>
+            <div class="project-content">
+              <ul class="project-features text-gray-600 dark:text-gray-300">
+                <li data-i18n="proj.built_a_full_ml_pipeline">Built a full ML pipeline to predict future semester marks and detect academic risk</li>
+                <li data-i18n="proj.regression_voting_regressor_ridge_lasso">Regression: Voting Regressor (Ridge + Lasso + ElasticNet)</li>
+                <li data-i18n="proj.classification_stacking_catboost_lgbm_extratrees">Classification: Stacking (CatBoost, LGBM, ExtraTrees)</li>
+              </ul>
+
+            </div>
+          </div>
+
+
+          <!-- Project 3 -->
+          <div id="project-regions" class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6 reveal">
+            <div class="project-header relative h-fit">
+              <h3 class="project-title text-2xl font-bold text-black dark:text-white pr-28" data-i18n="proj.r_gions_in_gales_regional">Régions Inégales: Regional Firm-Creation Attribution Model</h3>
+            </div>
+            <div class="project-links">
+              <a href="https://regions-inegales.streamlit.app/" target="_blank" rel="noopener noreferrer" class="project-research-link" data-i18n="proj.live">Live →</a>
+              <a href="https://github.com/ShailKPatel/Regions-Inegales" target="_blank" rel="noopener noreferrer" class="project-research-link" data-i18n="proj.code">Code →</a>
+              <a href="#paper-regions" class="project-research-link" data-i18n="proj.paper">Paper →</a>
+            </div>
+            <div class="project-tech">
+                <span class="tech-tag bg-gray-200 dark:bg-gray-700 dark:text-gray-100">Python, XGBoost, SHAP, Pandas, Streamlit</span>
+            </div>
+            <div class="project-content">
+              <ul class="project-features text-gray-600 dark:text-gray-300">
+                <li data-i18n="proj.built_a_decade_long_panel">Built a decade-long panel from nine official French sources, harmonizing inconsistent schemas across 96 metropolitan departments</li>
+                <li data-i18n="proj.xgboost_model_with_leave_one">XGBoost model with leave-one-department-out cross-validation, achieving R² = 0.678 on unseen departments</li>
+                <li data-i18n="proj.shap_attribution_showed_opportunity_features">SHAP attribution showed opportunity features (58%) vastly outweighed necessity (20%), with unemployment ranking last</li>
+              </ul>
+
+            </div>
+          </div>
+
+
+
+
+        </div>
+      </div>
+    </section>
+
+
 <!-- PUBLICATIONS Section -->
-<section id="research" class="py-6 bg-white dark:bg-gray-900">
+<section id="research" class="py-6 bg-gray-50 dark:bg-gray-900">
   <div class="mx-auto px-20 mb-20">
     <div class="text-center mb-16">
       <h2 class="section-title text-black dark:text-white" data-i18n="pub.publications">PUBLICATIONS</h2>
@@ -488,94 +594,6 @@
 </section>
 
 
-    <!-- Projects Section -->
-    <section id="projects" class="py-6 bg-gray-50 dark:bg-gray-900">
-      <div class="max-w-7xl mx-auto px-6 mb-20">
-        <div class="text-center mb-16">
-          <h2 class="section-title text-black dark:text-white" data-i18n="proj.projects">PROJECTS</h2>
-          <!-- <p class="text-xl text-gray-600 dark:text-gray-300 mt-4">Innovative solutions powered by Machine Learning</p> -->
-        </div>
-        
-        <!-- Show one project per row on all screens -->
-        <div class="space-y-8">
-
-
-          <!-- Project 1 -->
-          <div id="project-opentowork" class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6 reveal">
-            <div class="project-header relative h-fit">
-              <h3 class="project-title text-2xl font-bold text-black dark:text-white pr-28">Open to Work</h3>
-            </div>
-            <div class="project-links">
-              <a href="https://github.com/ShailKPatel/Open-to-work" target="_blank" rel="noopener noreferrer" class="project-research-link" data-i18n="proj.code">Code →</a>
-            </div>
-            <div class="project-tech">
-              <span class="tech-tag bg-gray-200 dark:bg-gray-700 dark:text-gray-100">Python, FastAPI, Qdrant, LiteLLM, LaTeX, Docker</span>
-
-            </div>
-            <div class="project-content">
-              <ul class="project-features text-gray-600 dark:text-gray-300">
-                <li data-i18n="proj.self_hosted_app_that_builds">Self-hosted app that builds job-tailored resumes from GitHub evidence</li>
-                <li data-i18n="proj.hybrid_bm25_embedding_search_0">Hybrid BM25 + embedding search: 0.72 precision@5 vs 0.56 BM25 alone</li>
-                <li data-i18n="proj.llm_judge_catches_40_43">LLM judge catches 40/43 unsupported claims; 97%+ job-field extraction</li>
-              </ul>
-
-            </div>
-          </div>
-
-
-          <!-- Project 2 -->
-          <div id="project-predictgrad" class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6 reveal">
-            <div class="project-header relative h-fit">
-              <h3 class="project-title text-2xl font-bold text-black dark:text-white pr-28">PredictGrad</h3>
-            </div>
-            <div class="project-links">
-              <a href="https://predictgrad.streamlit.app/" target="_blank" rel="noopener noreferrer" class="project-research-link" data-i18n="proj.live">Live →</a>
-              <a href="https://github.com/ShailKPatel/PredictGrad" target="_blank" rel="noopener noreferrer" class="project-research-link" data-i18n="proj.code">Code →</a>
-              <a href="#paper-predictgrad" class="project-research-link" data-i18n="proj.paper">Paper →</a>
-            </div>
-            <div class="project-tech">
-              <span class="tech-tag bg-gray-200 dark:bg-gray-700 dark:text-gray-100" data-i18n="proj.ensemble_stacking_bayessearchcv_voting_regressor">Ensemble Stacking · BayesSearchCV · Voting Regressor · SHAP/XAI · Boruta Feature Selection · Class Imbalance Handling</span>
-            </div>
-            <div class="project-content">
-              <ul class="project-features text-gray-600 dark:text-gray-300">
-                <li data-i18n="proj.built_a_full_ml_pipeline">Built a full ML pipeline to predict future semester marks and detect academic risk</li>
-                <li data-i18n="proj.regression_voting_regressor_ridge_lasso">Regression: Voting Regressor (Ridge + Lasso + ElasticNet)</li>
-                <li data-i18n="proj.classification_stacking_catboost_lgbm_extratrees">Classification: Stacking (CatBoost, LGBM, ExtraTrees)</li>
-              </ul>
-
-            </div>
-          </div>
-
-
-          <!-- Project 3 -->
-          <div id="project-regions" class="p-cards bg-white dark:bg-gray-800 shadow rounded-lg p-6 reveal">
-            <div class="project-header relative h-fit">
-              <h3 class="project-title text-2xl font-bold text-black dark:text-white pr-28" data-i18n="proj.r_gions_in_gales_regional">Régions Inégales: Regional Firm-Creation Attribution Model</h3>
-            </div>
-            <div class="project-links">
-              <a href="https://regions-inegales.streamlit.app/" target="_blank" rel="noopener noreferrer" class="project-research-link" data-i18n="proj.live">Live →</a>
-              <a href="https://github.com/ShailKPatel/Regions-Inegales" target="_blank" rel="noopener noreferrer" class="project-research-link" data-i18n="proj.code">Code →</a>
-              <a href="#paper-regions" class="project-research-link" data-i18n="proj.paper">Paper →</a>
-            </div>
-            <div class="project-tech">
-                <span class="tech-tag bg-gray-200 dark:bg-gray-700 dark:text-gray-100">Python, XGBoost, SHAP, Pandas, Streamlit</span>
-            </div>
-            <div class="project-content">
-              <ul class="project-features text-gray-600 dark:text-gray-300">
-                <li data-i18n="proj.built_a_decade_long_panel">Built a decade-long panel from nine official French sources, harmonizing inconsistent schemas across 96 metropolitan departments</li>
-                <li data-i18n="proj.xgboost_model_with_leave_one">XGBoost model with leave-one-department-out cross-validation, achieving R² = 0.678 on unseen departments</li>
-                <li data-i18n="proj.shap_attribution_showed_opportunity_features">SHAP attribution showed opportunity features (58%) vastly outweighed necessity (20%), with unemployment ranking last</li>
-              </ul>
-
-            </div>
-          </div>
-
-
-
-
-        </div>
-      </div>
-    </section>
 
 
 <!-- Education & Certificates Section -->
@@ -589,25 +607,24 @@
       <!-- Education: degree with a bar showing how far along it is (js/main.js fills it) -->
       <div id="education" class="edu-panel reveal">
         <span class="block-eyebrow" data-i18n="edu.education">Education</span>
-        <h3 class="edu-degree" data-i18n="edu.b_e_in_artificial_intelligence">B.E. in Artificial Intelligence &amp; Machine Learning</h3>
+        <h3 class="edu-degree" data-i18n="edu.bachelor_of_engineering_ai_ml">Bachelor of Engineering in Artificial Intelligence and Machine Learning</h3>
         <div class="edu-school" data-i18n="edu.lj_university_ahmedabad_india">LJ University · Ahmedabad, India</div>
         <div class="edu-progress" data-start="2023-03" data-end="2027-03">
           <div class="edu-progress-track"><span class="edu-progress-fill"></span></div>
           <div class="edu-progress-labels">
             <span data-i18n="edu.mar_2023">Mar 2023</span>
-            <span class="edu-progress-now"></span>
             <span data-i18n="edu.mar_2027">Mar 2027</span>
           </div>
         </div>
       </div>
 
-      <!-- Certificates: the five most relevant to AI engineering roles; the rest
-           are in the Notion gallery. Update "View all N" when the gallery changes. -->
+      <!-- Certificates: the five ticked "Highlight" in the Notion gallery, in its Rank
+           order. Update these and "View all N" when the gallery changes. -->
       <div class="cert-panel reveal">
         <span class="block-eyebrow" data-i18n="edu.certificates">Certificates</span>
         <ol class="cert-ledger">
           <li>
-            <a href="https://www.coursera.org/account/accomplishments/verify/8M41LQ0YUGBH" target="_blank" rel="noopener noreferrer" class="cert-row cert-row--featured">
+            <a href="https://coursera.org/verify/8M41LQ0YUGBH" target="_blank" rel="noopener noreferrer" class="cert-row">
               <span class="cert-num">01</span>
               <span class="cert-body">
                 <span class="cert-title">Claude Certified Developer</span>
@@ -617,7 +634,7 @@
             </a>
           </li>
           <li>
-            <a href="https://www.coursera.org/account/accomplishments/verify/A3FHGDCP8GZX" target="_blank" rel="noopener noreferrer" class="cert-row">
+            <a href="https://coursera.org/verify/A3FHGDCP8GZX" target="_blank" rel="noopener noreferrer" class="cert-row">
               <span class="cert-num">02</span>
               <span class="cert-body">
                 <span class="cert-title">Introduction to Model Context Protocol</span>
@@ -627,38 +644,38 @@
             </a>
           </li>
           <li>
-            <a href="https://www.coursera.org/account/accomplishments/professional-cert/P9UV92UE05RJ" target="_blank" rel="noopener noreferrer" class="cert-row">
+            <a href="https://coursera.org/verify/XLM57XBVIQUT" target="_blank" rel="noopener noreferrer" class="cert-row">
               <span class="cert-num">03</span>
               <span class="cert-body">
-                <span class="cert-title">Generative AI for Software Development</span>
-                <span class="cert-meta" data-i18n="edu.deeplearning_ai_nov_2024">DeepLearning.AI · Nov 2024</span>
+                <span class="cert-title">Building Generative AI-Powered Applications with Python</span>
+                <span class="cert-meta" data-i18n="edu.ibm_jul_2026">IBM · Jul 2026</span>
               </span>
               <span class="cert-arrow" data-i18n="edu.verify">Verify ↗</span>
             </a>
           </li>
           <li>
-            <a href="https://www.coursera.org/account/accomplishments/verify/26TA5Q6D29DZ" target="_blank" rel="noopener noreferrer" class="cert-row">
+            <a href="https://coursera.org/verify/professional-cert/P9UV92UE05RJ" target="_blank" rel="noopener noreferrer" class="cert-row">
               <span class="cert-num">04</span>
               <span class="cert-body">
-                <span class="cert-title">Supervised Machine Learning</span>
-                <span class="cert-meta" data-i18n="edu.stanford_apr_2025">Stanford · Apr 2025</span>
+                <span class="cert-title">Generative AI for Software Development</span>
+                <span class="cert-meta" data-i18n="edu.deeplearning_ai_dec_2024">DeepLearning.AI · Dec 2024</span>
               </span>
               <span class="cert-arrow" data-i18n="edu.verify">Verify ↗</span>
             </a>
           </li>
           <li>
-            <a href="https://www.coursera.org/account/accomplishments/verify/0BBSYQ7EJNDT" target="_blank" rel="noopener noreferrer" class="cert-row">
+            <a href="https://coursera.org/verify/26TA5Q6D29DZ" target="_blank" rel="noopener noreferrer" class="cert-row">
               <span class="cert-num">05</span>
               <span class="cert-body">
-                <span class="cert-title">Python for Data Science, AI &amp; Development</span>
-                <span class="cert-meta" data-i18n="edu.ibm_dec_2024">IBM · Dec 2024</span>
+                <span class="cert-title">Supervised Machine Learning: Regression and Classification</span>
+                <span class="cert-meta" data-i18n="edu.deeplearning_ai_stanford_apr_2025">DeepLearning.AI &amp; Stanford · Apr 2025</span>
               </span>
               <span class="cert-arrow" data-i18n="edu.verify">Verify ↗</span>
             </a>
           </li>
         </ol>
         <a href="https://shailkpatel.notion.site/29a5ceb0c23a815fb201fc6adc8ea452?v=29a5ceb0c23a815d95e2000c058f9918" target="_blank" rel="noopener noreferrer" class="cert-all-link" data-i18n-html="edu.view_all">
-          View all 38 certificates <span aria-hidden="true">↗</span>
+          View all 46 certificates <span aria-hidden="true">↗</span>
         </a>
       </div>
     </div>
@@ -823,45 +840,127 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="js/i18n.js?v=20261127c"></script>
-    <script src="js/main.js?v=20261128"></script>
+    <script src="js/main.js?v=20261128e"></script>
     <script>
+      // Visit + time on page. One open on load, then the running total of *active* time (tab
+      // visible and some input in the last 60s) at 5s, 15s, 30s, then every 30s, plus a final
+      // total as the page hides. Totals, not increments, so a lost or repeated ping is harmless.
+      // No cookies or storage: the page-load id lives only in this variable.
       (function () {
         try {
           var endpoint = "https://site-api-dun.vercel.app/api/v";
           var params = new URLSearchParams(location.search);
           var r = params.get("r");
           var p = location.pathname;
-          var url = endpoint + "?p=" + encodeURIComponent(p) + (r ? "&r=" + encodeURIComponent(r) : "") + "&_=" + Date.now();
+          var s = (function () {
+            var a = "abcdefghijklmnopqrstuvwxyz0123456789", out = "", b = null, i;
+            try { b = crypto.getRandomValues(new Uint8Array(12)); } catch (e) {}
+            for (i = 0; i < 12; i++) out += a.charAt((b ? b[i] : Math.floor(Math.random() * 256)) % 36);
+            return out;
+          })();
 
-          function viaBeacon() {
+          function query(data) {
+            var parts = [], k;
+            for (k in data) if (data[k] !== null && data[k] !== "") parts.push(k + "=" + encodeURIComponent(data[k]));
+            return endpoint + "?" + parts.join("&") + "&_=" + Date.now();
+          }
+
+          function viaBeacon(data) {
             try {
               if (navigator.sendBeacon) {
-                navigator.sendBeacon(endpoint, new Blob([JSON.stringify({ r: r, p: p })], { type: "text/plain" }));
+                return navigator.sendBeacon(endpoint, new Blob([JSON.stringify(data)], { type: "text/plain" }));
               }
             } catch (e) {}
+            return false;
           }
 
-          function viaImage() {
+          function viaImage(data) {
             try {
               var img = new Image();
-              img.onerror = viaBeacon;
-              img.src = url;
+              img.onerror = function () { viaBeacon(data); };
+              img.src = query(data);
             } catch (e) {
-              viaBeacon();
+              viaBeacon(data);
             }
           }
 
-          try {
-            if (window.fetch) {
-              fetch(url, { mode: "cors", credentials: "omit", cache: "no-store", keepalive: true }).catch(function () {
-                viaImage();
-              });
-            } else {
-              viaImage();
+          // fetch, then <img>, then sendBeacon. As the page hides, sendBeacon goes first: it is
+          // the transport browsers guarantee to deliver after unload.
+          function send(data, hiding) {
+            try {
+              if (hiding && viaBeacon(data)) return;
+              if (window.fetch) {
+                fetch(query(data), { mode: "cors", credentials: "omit", cache: "no-store", keepalive: true }).catch(function () {
+                  viaImage(data);
+                });
+              } else {
+                viaImage(data);
+              }
+            } catch (e) {
+              viaImage(data);
             }
-          } catch (e) {
-            viaImage();
           }
+
+          send({ p: p, r: r, s: s });
+
+          var IDLE = 60000;
+          var banked = 0; // active ms before the current stretch
+          var since = null; // start of the current active stretch, null while paused
+          var lastInput = Date.now();
+          var next = 5000; // next ping, in active ms
+          var sent = 0;
+
+          function visible() {
+            return document.visibilityState !== "hidden";
+          }
+
+          // Bank the stretch so far (ending at the idle cutoff if input stopped), then restart it
+          // if the page is still visible and active.
+          function settle() {
+            var now = Date.now();
+            if (since !== null) banked += Math.max(0, Math.min(now, lastInput + IDLE) - since);
+            since = visible() && now - lastInput < IDLE ? now : null;
+            return banked;
+          }
+
+          function ping(hiding) {
+            var t = settle();
+            if (t > sent) {
+              sent = t;
+              send({ r: r, s: s, t: t }, hiding);
+            }
+          }
+
+          function onInput() {
+            if (Date.now() - lastInput >= IDLE) settle(); // close the stretch at the old cutoff
+            lastInput = Date.now();
+            if (since === null) settle();
+          }
+
+          var events = ["mousemove", "mousedown", "wheel", "scroll", "keydown", "touchstart", "pointerdown"];
+          for (var i = 0; i < events.length; i++) {
+            document.addEventListener(events[i], onInput, { passive: true, capture: true });
+          }
+
+          document.addEventListener("visibilitychange", function () {
+            if (visible()) {
+              lastInput = Date.now(); // coming back to the tab counts as activity
+              settle();
+            } else {
+              ping(true);
+            }
+          });
+          window.addEventListener("pagehide", function () {
+            ping(true);
+          });
+
+          settle();
+          setInterval(function () {
+            if (settle() >= next) {
+              ping(false);
+              next = next < 15000 ? 15000 : next + (next < 30000 ? 15000 : 30000);
+            }
+          }, 1000);
 
           try {
             if (params.has("r") && history.replaceState) {

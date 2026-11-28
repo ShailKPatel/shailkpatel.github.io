@@ -93,45 +93,127 @@
       } catch (e) {}
     </script>
 
-    <!-- Resume views: the same tracker as the portfolio's, on its own listener (/api/r). -->
+    <!-- Resume views and time on page: the same tracker as the portfolio's, on its own listener (/api/r). -->
     <script>
+      // Visit + time on page. One open on load, then the running total of *active* time (tab
+      // visible and some input in the last 60s) at 5s, 15s, 30s, then every 30s, plus a final
+      // total as the page hides. Totals, not increments, so a lost or repeated ping is harmless.
+      // No cookies or storage: the page-load id lives only in this variable.
       (function () {
         try {
           var endpoint = "https://site-api-dun.vercel.app/api/r";
           var params = new URLSearchParams(location.search);
           var r = params.get("r");
           var p = location.pathname;
-          var url = endpoint + "?p=" + encodeURIComponent(p) + (r ? "&r=" + encodeURIComponent(r) : "") + "&_=" + Date.now();
+          var s = (function () {
+            var a = "abcdefghijklmnopqrstuvwxyz0123456789", out = "", b = null, i;
+            try { b = crypto.getRandomValues(new Uint8Array(12)); } catch (e) {}
+            for (i = 0; i < 12; i++) out += a.charAt((b ? b[i] : Math.floor(Math.random() * 256)) % 36);
+            return out;
+          })();
 
-          function viaBeacon() {
+          function query(data) {
+            var parts = [], k;
+            for (k in data) if (data[k] !== null && data[k] !== "") parts.push(k + "=" + encodeURIComponent(data[k]));
+            return endpoint + "?" + parts.join("&") + "&_=" + Date.now();
+          }
+
+          function viaBeacon(data) {
             try {
               if (navigator.sendBeacon) {
-                navigator.sendBeacon(endpoint, new Blob([JSON.stringify({ r: r, p: p })], { type: "text/plain" }));
+                return navigator.sendBeacon(endpoint, new Blob([JSON.stringify(data)], { type: "text/plain" }));
               }
             } catch (e) {}
+            return false;
           }
 
-          function viaImage() {
+          function viaImage(data) {
             try {
               var img = new Image();
-              img.onerror = viaBeacon;
-              img.src = url;
+              img.onerror = function () { viaBeacon(data); };
+              img.src = query(data);
             } catch (e) {
-              viaBeacon();
+              viaBeacon(data);
             }
           }
 
-          try {
-            if (window.fetch) {
-              fetch(url, { mode: "cors", credentials: "omit", cache: "no-store", keepalive: true }).catch(function () {
-                viaImage();
-              });
-            } else {
-              viaImage();
+          // fetch, then <img>, then sendBeacon. As the page hides, sendBeacon goes first: it is
+          // the transport browsers guarantee to deliver after unload.
+          function send(data, hiding) {
+            try {
+              if (hiding && viaBeacon(data)) return;
+              if (window.fetch) {
+                fetch(query(data), { mode: "cors", credentials: "omit", cache: "no-store", keepalive: true }).catch(function () {
+                  viaImage(data);
+                });
+              } else {
+                viaImage(data);
+              }
+            } catch (e) {
+              viaImage(data);
             }
-          } catch (e) {
-            viaImage();
           }
+
+          send({ p: p, r: r, s: s });
+
+          var IDLE = 60000;
+          var banked = 0; // active ms before the current stretch
+          var since = null; // start of the current active stretch, null while paused
+          var lastInput = Date.now();
+          var next = 5000; // next ping, in active ms
+          var sent = 0;
+
+          function visible() {
+            return document.visibilityState !== "hidden";
+          }
+
+          // Bank the stretch so far (ending at the idle cutoff if input stopped), then restart it
+          // if the page is still visible and active.
+          function settle() {
+            var now = Date.now();
+            if (since !== null) banked += Math.max(0, Math.min(now, lastInput + IDLE) - since);
+            since = visible() && now - lastInput < IDLE ? now : null;
+            return banked;
+          }
+
+          function ping(hiding) {
+            var t = settle();
+            if (t > sent) {
+              sent = t;
+              send({ r: r, s: s, t: t }, hiding);
+            }
+          }
+
+          function onInput() {
+            if (Date.now() - lastInput >= IDLE) settle(); // close the stretch at the old cutoff
+            lastInput = Date.now();
+            if (since === null) settle();
+          }
+
+          var events = ["mousemove", "mousedown", "wheel", "scroll", "keydown", "touchstart", "pointerdown"];
+          for (var i = 0; i < events.length; i++) {
+            document.addEventListener(events[i], onInput, { passive: true, capture: true });
+          }
+
+          document.addEventListener("visibilitychange", function () {
+            if (visible()) {
+              lastInput = Date.now(); // coming back to the tab counts as activity
+              settle();
+            } else {
+              ping(true);
+            }
+          });
+          window.addEventListener("pagehide", function () {
+            ping(true);
+          });
+
+          settle();
+          setInterval(function () {
+            if (settle() >= next) {
+              ping(false);
+              next = next < 15000 ? 15000 : next + (next < 30000 ? 15000 : 30000);
+            }
+          }, 1000);
 
           try {
             if (params.has("r") && history.replaceState) {

@@ -272,9 +272,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const end = parse(el.getAttribute('data-end'));
         const pct = Math.min(100, Math.max(0, ((Date.now() - start) / (end - start)) * 100));
         const fill = el.querySelector('.edu-progress-fill');
-        const now = el.querySelector('.edu-progress-now');
         if (fill) fill.style.width = pct.toFixed(1) + '%';
-        if (now) now.textContent = pct >= 100 ? T('js.graduated', 'Graduated') : T('js.pct_complete', '{n}% complete', { n: Math.round(pct) });
     });
     }
     renderProgress();

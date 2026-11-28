@@ -958,47 +958,59 @@ body:not(.dark-theme) .tip-chips > span { border-color: rgba(0, 0, 0, 0.15); }
 /* Lift the tagline above the highlights so its hover cards are not covered */
 .hero-subtitle { position: relative; z-index: 5; }
 
+/* Highlights: an open ledger, not boxes. Big number on the left, where and what on
+   the right, hairlines between rows. */
 .hero-points {
     list-style: none;
     padding: 0;
-    max-width: 72ch;
-    display: grid;
-    gap: 0.7rem;
+    max-width: 100%;
     text-align: left;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
     opacity: 0;
     animation: fadeInUp 1s ease-out 1.05s forwards;
 }
 
-/* Each highlight is a card that jumps to the matching section */
+.hero-points > li { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+
 .hero-point {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    padding: 0.85rem 1.1rem 0.8rem;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.025);
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.1rem 0.5rem;
     text-decoration: none !important;
-    transition: border-color var(--transition), background var(--transition), transform var(--transition);
+    transition: background var(--transition);
 }
 
 .hero-point:hover,
-.hero-point:focus-visible {
-    border-color: rgba(255, 255, 255, 0.22);
-    background: rgba(255, 255, 255, 0.05);
-    transform: translateX(3px);
+.hero-point:focus-visible { background: rgba(255, 255, 255, 0.03); }
+
+.hp-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
 }
 
-body:not(.dark-theme) .hero-point {
-    border-color: rgba(0, 0, 0, 0.08);
-    background: rgba(255, 255, 255, 0.75);
+.hp-num {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 2.4rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
 }
 
-body:not(.dark-theme) .hero-point:hover,
-body:not(.dark-theme) .hero-point:focus-visible {
-    border-color: rgba(0, 0, 0, 0.2);
-    background: #ffffff;
+.hp-cap {
+    font-family: 'DM Mono', 'Courier New', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+.hp-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
 }
 
 .hp-where {
@@ -1010,91 +1022,79 @@ body:not(.dark-theme) .hero-point:focus-visible {
 
 .hp-hook {
     font-family: 'Space Grotesk', sans-serif;
-    font-size: 0.98rem;
-    line-height: 1.5;
+    font-size: 1.02rem;
+    line-height: 1.45;
 }
 
-/* The result in each highlight is what the eye lands on */
-.hp-hook em {
-    font-style: normal;
-    font-weight: 600;
-    color: var(--accent);
-}
-
-/* Sits in the top-right corner so it takes no extra height */
 .hp-more {
-    position: absolute;
-    top: 0.75rem;
-    right: 1rem;
-    font-size: 0.74rem;
-    letter-spacing: 0.04em;
-    opacity: 0;
-    transform: translateX(-4px);
+    font-size: 1rem;
+    opacity: 0.4;
     transition: opacity var(--transition), transform var(--transition);
 }
 
 .hero-point:hover .hp-more,
-.hero-point:focus-visible .hp-more { opacity: 1; transform: translateX(0); }
+.hero-point:focus-visible .hp-more { opacity: 1; transform: translateX(3px); }
 
-/* Touch screens have no hover: keep the "Read more" cue visible */
-@media (hover: none) {
-    .hp-more { opacity: 0.75; transform: none; }
-}
-
-/* Narrow screens: labels wrap, so the cue goes under the text instead of the corner */
-@media (max-width: 767px) {
-    .hp-more { position: static; opacity: 0.75; transform: none; }
-}
-
+body.dark-theme .hp-num { color: #ffffff; }
+body.dark-theme .hp-cap { color: #9a9a9a; }
 body.dark-theme .hp-where { color: #8a8a8a; }
-body.dark-theme .hp-hook { color: #e8e8e8; }
-body.dark-theme .hp-more { color: #9a9a9a; }
-body:not(.dark-theme) .hp-where { color: #777; }
-body:not(.dark-theme) .hp-hook { color: #111; }
-body:not(.dark-theme) .hp-more { color: #555; }
+body.dark-theme .hp-hook { color: #e6e6e6; }
+body.dark-theme .hp-more { color: #ececec; }
 
-/* Name on the left, Resume / Projects stacked beside it */
+body:not(.dark-theme) .hero-points,
+body:not(.dark-theme) .hero-points > li { border-color: rgba(0, 0, 0, 0.12); }
+body:not(.dark-theme) .hero-point:hover,
+body:not(.dark-theme) .hero-point:focus-visible { background: rgba(0, 0, 0, 0.03); }
+body:not(.dark-theme) .hp-num { color: #0a0a0a; }
+body:not(.dark-theme) .hp-cap { color: #666; }
+body:not(.dark-theme) .hp-where { color: #777; }
+body:not(.dark-theme) .hp-hook { color: #1a1a1a; }
+body:not(.dark-theme) .hp-more { color: #111; }
+
+/* Phones: narrower number column, arrow dropped (the whole row is the link) */
+@media (max-width: 767px) {
+    .hero-point {
+        grid-template-columns: 5.25rem minmax(0, 1fr);
+        gap: 1rem;
+        padding: 1rem 0.25rem;
+    }
+
+    .hp-num { font-size: 1.9rem; }
+    .hp-hook { font-size: 0.95rem; }
+    .hp-more { display: none; }
+}
+
+/* Name on one line; Resume pushed to the right end of the column */
 .hero-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 2.5rem;
+    justify-content: space-between;
+    gap: 1.5rem 2rem;
+}
+
+.hero-title {
+    font-size: clamp(2.6rem, 6vw, 4.5rem);
+    white-space: nowrap;
 }
 
 .hero-actions {
     display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
     flex-shrink: 0;
+    margin-right: 0.5rem;
 }
 
-.hero-actions .btn-3d { min-width: 9.5rem; }
+.btn-resume {
+    padding: 0.95rem 2.4rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+}
 
-/* Phones: centered pair, smaller buttons so both fit beside the name */
+/* Phones: name centered on its own line, Resume centered under it */
 @media (max-width: 767px) {
-    .hero-head {
-        justify-content: center;
-        gap: 1.5rem;
-    }
-
-    .hero-actions { gap: 0.6rem; }
-
-    .hero-actions .btn-3d {
-        min-width: 7.5rem;
-        padding: 0.7rem 1.1rem;
-    }
-}
-
-/* Very small phones: keep "Shail K" on one line and shrink the buttons to fit */
-.hero-title .name-first { white-space: nowrap; }
-
-@media (max-width: 360px) {
-    .hero-head { gap: 1rem; }
-
-    .hero-actions .btn-3d {
-        min-width: 6.25rem;
-        padding: 0.6rem 0.8rem;
-        font-size: 0.68rem;
-    }
+    .hero-head { flex-direction: column; justify-content: center; }
+    .hero-actions { margin-right: 0; }
+    .hero-title { font-size: clamp(2.4rem, 12vw, 3.25rem); }
 }
 
 .hero-side {
@@ -1114,7 +1114,23 @@ body:not(.dark-theme) .hp-more { color: #555; }
     animation: fadeInUp 1s ease-out 1.25s forwards;
 }
 
-.hero-contact .contact-link-row { padding: 0.85rem 0.25rem; }
+/* Solid card so the grid and shapes behind don't show through */
+.contact-links.hero-contact {
+    padding: 0.25rem 1.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius);
+    background: #141414;
+    box-shadow: var(--shadow-md);
+}
+
+body:not(.dark-theme) .contact-links.hero-contact {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.08);
+}
+
+.hero-contact .contact-link-row { padding: 0.95rem 0.25rem; }
+.hero-contact .contact-link-row:last-child { border-bottom: 0; }
+body.dark-theme .hero-contact .contact-link-arrow { color: #5a5a5a; }
 .hero-contact .contact-link-label { font-size: 0.98rem; }
 .hero-contact .contact-link-desc { overflow-wrap: anywhere; }
 
@@ -1512,10 +1528,10 @@ body:not(.dark-theme) .paper-doi-label {
 }
 
 .publications-grid .project-tech .tech-tag {
-    font-family: 'DM Mono', 'Courier New', monospace !important;
-    font-size: 0.72rem !important;
-    font-weight: 400 !important;
-    letter-spacing: 0.02em;
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-size: 0.86rem !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.01em;
     line-height: 1.6;
     white-space: normal;
     display: inline-block;
@@ -1564,15 +1580,15 @@ body:not(.dark-theme) .project-title { color: #0f0f0f !important; }
 
 .tech-tag {
     display: inline-block;
-    font-family: 'DM Mono', 'Courier New', monospace !important;
-    font-size: 0.72rem !important;
-    font-weight: 400 !important;
-    letter-spacing: 0.04em;
-    padding: 0.2rem 0.6rem !important;
-    border-radius: 4px !important;
-    background: rgba(255, 255, 255, 0.86) !important;
-    border: 1px solid rgba(255, 255, 255, 0.92) !important;
-    color: #0d0d0d !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-size: 0.86rem !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.01em;
+    padding: 0.3rem 0.75rem !important;
+    border-radius: 6px !important;
+    background: #232323 !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: #f0f0f0 !important;
     /* Wrap long tag strings inside the card instead of overflowing it on narrow screens */
     white-space: normal;
     overflow-wrap: anywhere;
@@ -1584,9 +1600,9 @@ body:not(.dark-theme) .project-title { color: #0f0f0f !important; }
 }
 
 body:not(.dark-theme) .tech-tag {
-    background: rgba(255, 255, 255, 0.94) !important;
-    border-color: rgba(0, 0, 0, 0.14) !important;
-    color: #0d0d0d !important;
+    background: #f0f0f0 !important;
+    border-color: rgba(0, 0, 0, 0.16) !important;
+    color: #0a0a0a !important;
 }
 
 body.dark-theme .tech-tag:hover {
@@ -1595,10 +1611,11 @@ body.dark-theme .tech-tag:hover {
     color: #000 !important;
 }
 
+/* Light mode mirrors dark mode: the tag inverts to dark on hover */
 body:not(.dark-theme) .tech-tag:hover {
-    background: rgba(0, 0, 0, 0.07) !important;
-    border-color: rgba(0, 0, 0, 0.25) !important;
-    color: #0f0f0f !important;
+    background: #111111 !important;
+    border-color: #111111 !important;
+    color: #ffffff !important;
 }
 
 /* Bullet points */
@@ -1723,23 +1740,48 @@ body:not(.dark-theme) #experience .p-cards::before {
     max-width: 100%;
 }
 
-.project-research-link {
-    font-family: 'DM Mono', 'Courier New', monospace;
-    font-size: 0.68rem;
-    font-weight: 400;
-    letter-spacing: 0.03em;
+/* Code / Live / Paper: readable outlined pills that fill on hover */
+.project-research-link,
+.paper-source-link {
+    display: inline-flex;
+    align-items: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
     text-decoration: none;
-    color: rgba(79, 142, 247, 0.6);
-    border: 1px solid rgba(79, 142, 247, 0.2);
-    border-radius: 4px;
-    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    padding: 0.32rem 0.95rem;
     white-space: nowrap;
-    transition: color var(--transition), border-color var(--transition);
+    transition: color var(--transition), border-color var(--transition), background var(--transition);
 }
 
-.project-research-link:hover {
-    color: var(--accent);
-    border-color: rgba(79, 142, 247, 0.5);
+body.dark-theme .project-research-link,
+body.dark-theme .paper-source-link {
+    color: #f0f0f0;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+body.dark-theme .project-research-link:hover,
+body.dark-theme .paper-source-link:hover {
+    color: #0a0a0a;
+    background: #f0f0f0;
+    border-color: #f0f0f0;
+}
+
+body:not(.dark-theme) .project-research-link,
+body:not(.dark-theme) .paper-source-link {
+    color: #111;
+    border: 1px solid rgba(0, 0, 0, 0.28);
+    background: #ffffff;
+}
+
+body:not(.dark-theme) .project-research-link:hover,
+body:not(.dark-theme) .paper-source-link:hover {
+    color: #ffffff;
+    background: #111;
+    border-color: #111;
 }
 
 /* Paper → Project eyebrow row */
@@ -1763,23 +1805,7 @@ body:not(.dark-theme) .paper-source-label {
     color: rgba(0, 0, 0, 0.32);
 }
 
-.paper-source-link {
-    font-family: 'DM Mono', 'Courier New', monospace;
-    font-size: 0.68rem;
-    font-weight: 400;
-    letter-spacing: 0.04em;
-    text-decoration: none;
-    color: rgba(79, 142, 247, 0.7);
-    border: 1px solid rgba(79, 142, 247, 0.22);
-    border-radius: 4px;
-    padding: 0.15rem 0.5rem;
-    transition: color var(--transition), border-color var(--transition);
-}
 
-.paper-source-link:hover {
-    color: var(--accent);
-    border-color: rgba(79, 142, 247, 0.5);
-}
 
 /* =========================================
    PDF VIEWER
@@ -1927,15 +1953,7 @@ body:not(.dark-theme) .edu-progress-track { background: rgba(0, 0, 0, 0.1); }
     text-transform: uppercase;
 }
 
-.edu-progress-now { color: var(--accent); }
-
 .edu-progress-labels > span { white-space: nowrap; }
-
-/* Phones: dates on the ends of the bar, the percentage on its own line below */
-@media (max-width: 767px) {
-    .edu-progress-labels { flex-wrap: wrap; row-gap: 0.4rem; }
-    .edu-progress-now { order: 3; flex-basis: 100%; }
-}
 
 body.dark-theme .edu-degree { color: #f0f0f0; }
 body.dark-theme .edu-school,
@@ -1969,7 +1987,8 @@ a.cert-row {
     transition: padding var(--transition), background var(--transition);
 }
 
-a.cert-row:hover { padding-left: 0.75rem; }
+a.cert-row:hover,
+a.cert-row:focus-visible { padding-left: 0.75rem; }
 
 .cert-num {
     font-family: 'DM Mono', 'Courier New', monospace;
@@ -1992,12 +2011,6 @@ a.cert-row:hover { padding-left: 0.75rem; }
     line-height: 1.35;
 }
 
-.cert-row--featured .cert-title {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.45rem;
-    font-weight: 400;
-}
-
 .cert-meta {
     font-family: 'DM Mono', 'Courier New', monospace;
     font-size: 0.72rem;
@@ -2005,22 +2018,62 @@ a.cert-row:hover { padding-left: 0.75rem; }
     text-transform: uppercase;
 }
 
+/* Verify: a readable outlined pill, same family as the project links */
 .cert-arrow {
-    font-family: 'DM Mono', 'Courier New', monospace;
-    font-size: 0.72rem;
-    letter-spacing: 0.04em;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
     white-space: nowrap;
-    color: var(--accent);
+    padding: 0.28rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid;
 }
 
-body.dark-theme .cert-num { color: #555; }
-body.dark-theme .cert-row--featured .cert-num { color: #f0f0f0; }
-body.dark-theme .cert-title { color: #ececec; }
-body.dark-theme .cert-meta { color: #8a8a8a; }
-body:not(.dark-theme) .cert-num { color: #bbb; }
-body:not(.dark-theme) .cert-row--featured .cert-num { color: #0f0f0f; }
-body:not(.dark-theme) .cert-title { color: #111; }
-body:not(.dark-theme) .cert-meta { color: #777; }
+.cert-num,
+.cert-title,
+.cert-meta,
+.cert-arrow { transition: color var(--transition), border-color var(--transition), background var(--transition); }
+
+/* Every row starts greyed out; the row under the pointer lights up */
+body.dark-theme .cert-num { color: #4a4a4a; }
+body.dark-theme .cert-title { color: #a6a6a6; }
+body.dark-theme .cert-meta { color: #6a6a6a; }
+body.dark-theme .cert-arrow { color: #bdbdbd; border-color: rgba(255, 255, 255, 0.2); }
+
+body.dark-theme a.cert-row:hover .cert-num,
+body.dark-theme a.cert-row:focus-visible .cert-num,
+body.dark-theme a.cert-row:hover .cert-title,
+body.dark-theme a.cert-row:focus-visible .cert-title { color: #ffffff; }
+body.dark-theme a.cert-row:hover .cert-meta,
+body.dark-theme a.cert-row:focus-visible .cert-meta { color: #a0a0a0; }
+body.dark-theme a.cert-row:hover .cert-arrow,
+body.dark-theme a.cert-row:focus-visible .cert-arrow { color: #0a0a0a; background: #f0f0f0; border-color: #f0f0f0; }
+
+body:not(.dark-theme) .cert-num { color: #c4c4c4; }
+body:not(.dark-theme) .cert-title { color: #6a6a6a; }
+body:not(.dark-theme) .cert-meta { color: #9a9a9a; }
+body:not(.dark-theme) .cert-arrow { color: #333333; border-color: rgba(0, 0, 0, 0.25); }
+
+body:not(.dark-theme) a.cert-row:hover .cert-num,
+body:not(.dark-theme) a.cert-row:focus-visible .cert-num,
+body:not(.dark-theme) a.cert-row:hover .cert-title,
+body:not(.dark-theme) a.cert-row:focus-visible .cert-title { color: #000000; }
+body:not(.dark-theme) a.cert-row:hover .cert-meta,
+body:not(.dark-theme) a.cert-row:focus-visible .cert-meta { color: #555555; }
+body:not(.dark-theme) a.cert-row:hover .cert-arrow,
+body:not(.dark-theme) a.cert-row:focus-visible .cert-arrow { color: #ffffff; background: #111111; border-color: #111111; }
+
+/* Touch screens have no hover: show every row fully lit */
+@media (hover: none) {
+    body.dark-theme .cert-num { color: #8a8a8a; }
+    body.dark-theme .cert-title { color: #ececec; }
+    body.dark-theme .cert-meta { color: #8a8a8a; }
+    body.dark-theme .cert-arrow { color: #ececec; border-color: rgba(255, 255, 255, 0.3); }
+    body:not(.dark-theme) .cert-num { color: #777; }
+    body:not(.dark-theme) .cert-title { color: #111; }
+    body:not(.dark-theme) .cert-meta { color: #666; }
+    body:not(.dark-theme) .cert-arrow { color: #111; }
+}
 
 /* Link to the full Notion gallery, under the ledger */
 .cert-all-link {
@@ -2187,16 +2240,18 @@ body:not(.dark-theme) .skills-section .skill-item {
     border-color: rgba(0, 0, 0, 0.2) !important;
 }
 
-/* Every skill chip gets the brighter, heavier treatment */
+/* Every chip: solid fill that stands off its card, full-contrast text */
 body.dark-theme #skills .skill-item:not(:hover) {
     color: #ffffff !important;
-    border-color: rgba(255, 255, 255, 0.38) !important;
+    background: #232323 !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
     font-weight: 500 !important;
 }
 
 body:not(.dark-theme) #skills .skill-item:not(:hover) {
-    color: #000000 !important;
-    border-color: rgba(0, 0, 0, 0.35) !important;
+    color: #0a0a0a !important;
+    background: #f0f0f0 !important;
+    border-color: rgba(0, 0, 0, 0.16) !important;
     font-weight: 500 !important;
 }
 
@@ -2209,9 +2264,9 @@ body.dark-theme .skills-section .skill-item:hover {
 
 body:not(.dark-theme) #skills .skill-item:hover,
 body:not(.dark-theme) .skills-section .skill-item:hover {
-    background: rgba(0, 0, 0, 0.08) !important;
-    border-color: rgba(0, 0, 0, 0.28) !important;
-    color: #0f0f0f !important;
+    background: #111 !important;
+    border-color: #111 !important;
+    color: #ffffff !important;
 }
 
 /* =========================================
@@ -2477,16 +2532,17 @@ body:not(.dark-theme) section#contact {
 
 .skill-column {
     padding: 1.6rem 1.6rem 1.75rem;
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.02);
+    background: #141414;
 }
 
 .skill-column:hover { border-color: rgba(255, 255, 255, 0.22); }
 
 body:not(.dark-theme) .skill-column {
-    border: 1px solid rgba(0, 0, 0, 0.09);
+    border: 1px solid rgba(0, 0, 0, 0.12);
     background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
 }
 
 body:not(.dark-theme) .skill-column:hover { border-color: rgba(0, 0, 0, 0.22); }
@@ -2516,7 +2572,7 @@ body:not(.dark-theme) .column-plain { color: #5a5a5a; }
 
 .skills-list { gap: 0.5rem; }
 
-#skills .skill-item { padding: 0.38rem 0.8rem !important; font-size: 0.82rem !important; }
+#skills .skill-item { padding: 0.42rem 0.85rem !important; font-size: 0.88rem !important; }
 
 /* =========================================
    MOBILE LAYOUT (< 768px)
@@ -2687,10 +2743,9 @@ body:not(.dark-theme) .column-plain { color: #5a5a5a; }
     }
 
     .cert-num { font-size: 1.1rem; }
-    .cert-row--featured .cert-title { font-size: 1.25rem; }
 
     /* Verify link drops under the title on phones */
-    .cert-arrow { grid-column: 2; }
+    .cert-arrow { grid-column: 2; justify-self: start; }
 
     #certificates.py-6 {
         padding-bottom: 2rem !important;
@@ -2714,8 +2769,8 @@ body:not(.dark-theme) .column-plain { color: #5a5a5a; }
     }
 
     #skills .skill-item {
-        padding: 0.4rem 0.85rem !important;
-        font-size: 0.82rem !important;
+        padding: 0.4rem 0.8rem !important;
+        font-size: 0.85rem !important;
     }
 
     /* ── Hero: smaller photo, contact rows full width under it ── */
@@ -2775,10 +2830,7 @@ body:not(.dark-theme) .column-plain { color: #5a5a5a; }
         padding: 1.25rem 1rem !important;
     }
 
-    .hero-title .name-first,
-    .hero-title .name-last {
-        font-size: 3.25rem;
-    }
+    .hero-title { font-size: 2.35rem; }
 }
 
 /* Touch devices: no hover lift, and keep link arrows visible (no hover to reveal them) */

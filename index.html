@@ -845,7 +845,10 @@
       // Visit + time on page. One open on load, then the running total of *active* time (tab
       // visible and some input in the last 60s) at 5s, 15s, 30s, then every 30s, plus a final
       // total as the page hides. Totals, not increments, so a lost or repeated ping is harmless.
-      // No cookies or storage: the page-load id lives only in this variable.
+      // No cookies; the page-load id lives only in this variable. The one stored value is the
+      // owner's own-device mark (localStorage "trackDevice"), set by opening the page with
+      // #device=<token> from the tracker's admin (#device=forget clears it). Opens that carry it
+      // are kept apart in the admin, so the owner's own views do not count.
       (function () {
         try {
           var endpoint = "https://site-api-dun.vercel.app/api/v";
@@ -901,7 +904,18 @@
             }
           }
 
-          send({ p: p, r: r, s: s });
+          var d = null;
+          try {
+            var mark = /(?:^|[#&])device=([a-z0-9]{24}|forget)(?=&|$)/.exec(location.hash);
+            if (mark) {
+              if (mark[1] === "forget") localStorage.removeItem("trackDevice");
+              else localStorage.setItem("trackDevice", mark[1]);
+              if (history.replaceState) history.replaceState(history.state, "", location.pathname + location.search);
+            }
+            d = localStorage.getItem("trackDevice");
+          } catch (e) {}
+
+          send({ p: p, r: r, s: s, d: d });
 
           var IDLE = 60000;
           var banked = 0; // active ms before the current stretch

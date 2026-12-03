@@ -168,7 +168,21 @@
             d = localStorage.getItem("trackDevice");
           } catch (e) {}
 
-          send({ p: p, r: r, s: s, d: d });
+          // A/B test bucket, set on the portfolio home page (see index.html). The resume page has
+          // no variant of its own, but it reports the same stable bucket so the admin can see how
+          // each variant goes on to use the resume (e.g. Download PDF). 50/50, stored in "ab".
+          var ab = null;
+          try {
+            ab = localStorage.getItem("ab");
+            if (ab !== "a" && ab !== "b") {
+              ab = Math.random() < 0.5 ? "a" : "b";
+              localStorage.setItem("ab", ab);
+            }
+          } catch (e) {
+            ab = Math.random() < 0.5 ? "a" : "b"; // storage blocked: still bucket, just not stored
+          }
+
+          send({ p: p, r: r, s: s, d: d, ab: ab });
 
           var IDLE = 60000;
           var banked = 0; // active ms before the current stretch

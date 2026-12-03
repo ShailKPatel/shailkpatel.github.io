@@ -915,7 +915,31 @@
             d = localStorage.getItem("trackDevice");
           } catch (e) {}
 
-          send({ p: p, r: r, s: s, d: d });
+          // A/B test: the hero resume button label. "a" = control ("Resume"), "b" = "View Resume".
+          // One stable bucket per visitor (localStorage "ab"), split 50/50, sent with the open as
+          // `ab` so the admin can compare opens, time on page and key-action clicks between the two.
+          var ab = null;
+          try {
+            ab = localStorage.getItem("ab");
+            if (ab !== "a" && ab !== "b") {
+              ab = Math.random() < 0.5 ? "a" : "b";
+              localStorage.setItem("ab", ab);
+            }
+          } catch (e) {
+            ab = Math.random() < 0.5 ? "a" : "b"; // storage blocked: still bucket, just not stored
+          }
+          try {
+            if (ab === "b") {
+              // Drop data-i18n so the in-place translator does not revert the variant text.
+              var cta = document.querySelector('[data-ev="resume"] [data-i18n="hero.resume"]');
+              if (cta) {
+                cta.textContent = "View Resume";
+                cta.removeAttribute("data-i18n");
+              }
+            }
+          } catch (e) {}
+
+          send({ p: p, r: r, s: s, d: d, ab: ab });
 
           var IDLE = 60000;
           var banked = 0; // active ms before the current stretch

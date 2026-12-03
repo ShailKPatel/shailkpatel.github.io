@@ -77,9 +77,9 @@
   </head>
   <body>
     <header class="bar">
-      <a class="name" href="/">Shail K Patel</a>
-      <a class="link" href="/">Portfolio</a>
-      <a class="download" href="/assets/pdf/Shail%20Resume.pdf" download="Shail_K_Patel_Resume.pdf">Download PDF</a>
+      <a data-ev="portfolio" class="name" href="/">Shail K Patel</a>
+      <a data-ev="portfolio" class="link" href="/">Portfolio</a>
+      <a data-ev="download-pdf" class="download" href="/assets/pdf/Shail%20Resume.pdf" download="Shail_K_Patel_Resume.pdf">Download PDF</a>
     </header>
     <main id="pages">
       <p class="note" id="note">Loading resume…</p>
@@ -177,24 +177,72 @@
           var next = 5000; // next ping, in active ms
           var sent = 0;
 
+          // Sections (each [data-sec] element) and clicks ([data-ev] elements), sent with the time
+          // pings. The resume is one PDF, so it has no sections; the click tracking still applies.
+          var loadStart = Date.now();
+          var secBanked = {}; // section code -> active ms
+          var curSection = null;
+          var ratios = {}; // section code -> current visible ratio
+          var clicks = []; // [ [code, offsetMs], ... ], capped
+          var sentClicks = 0;
+
           function visible() {
             return document.visibilityState !== "hidden";
           }
 
-          // Bank the stretch so far (ending at the idle cutoff if input stopped), then restart it
-          // if the page is still visible and active.
+          function pickSection() {
+            var best = null, bestR = 0, k;
+            for (k in ratios) if (ratios[k] > bestR) { bestR = ratios[k]; best = k; }
+            if (best) curSection = best;
+          }
+
+          try {
+            var secEls = document.querySelectorAll("[data-sec]");
+            if (secEls.length && "IntersectionObserver" in window) {
+              var io = new IntersectionObserver(function (entries) {
+                settle(); // attribute the time so far to the outgoing section before it changes
+                for (var i = 0; i < entries.length; i++) {
+                  ratios[entries[i].target.getAttribute("data-sec")] = entries[i].isIntersecting ? entries[i].intersectionRatio : 0;
+                }
+                pickSection();
+              }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+              for (var j = 0; j < secEls.length; j++) io.observe(secEls[j]);
+            }
+          } catch (e) {}
+
+          document.addEventListener("click", function (e) {
+            try {
+              var el = e.target && e.target.closest ? e.target.closest("[data-ev]") : null;
+              if (!el || clicks.length >= 30) return;
+              var code = el.getAttribute("data-ev");
+              if (code) clicks.push([code, Date.now() - loadStart]);
+            } catch (e2) {}
+          }, true);
+
+          // Bank the stretch so far (ending at the idle cutoff if input stopped), crediting it to
+          // the current section, then restart it if the page is still visible and active.
           function settle() {
             var now = Date.now();
-            if (since !== null) banked += Math.max(0, Math.min(now, lastInput + IDLE) - since);
+            if (since !== null) {
+              var delta = Math.max(0, Math.min(now, lastInput + IDLE) - since);
+              banked += delta;
+              if (curSection) secBanked[curSection] = (secBanked[curSection] || 0) + delta;
+            }
             since = visible() && now - lastInput < IDLE ? now : null;
             return banked;
           }
 
           function ping(hiding) {
             var t = settle();
-            if (t > sent) {
+            if (t > sent || clicks.length !== sentClicks || hiding) {
               sent = t;
-              send({ r: r, s: s, t: t }, hiding);
+              sentClicks = clicks.length;
+              var data = { r: r, s: s, t: t };
+              var so = {}, any = false, k;
+              for (k in secBanked) if (secBanked[k] > 0) { so[k] = Math.round(secBanked[k]); any = true; }
+              if (any) data.sec = JSON.stringify(so);
+              if (clicks.length) data.cl = JSON.stringify(clicks);
+              send(data, hiding);
             }
           }
 

@@ -182,7 +182,15 @@
             ab = Math.random() < 0.5 ? "a" : "b"; // storage blocked: still bucket, just not stored
           }
 
-          send({ p: p, r: r, s: s, d: d, ab: ab });
+          // Section-order arm from the portfolio home page, read only: a visitor who opens the
+          // resume without having seen the portfolio has no arm and is left out of that test.
+          var ord = null;
+          try {
+            ord = localStorage.getItem("ord");
+            if (ord !== "ctl" && ord !== "rearly" && ord !== "rlast") ord = null;
+          } catch (e) {}
+
+          send({ p: p, r: r, s: s, d: d, ab: ab, ord: ord });
 
           var IDLE = 60000;
           var banked = 0; // active ms before the current stretch

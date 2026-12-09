@@ -808,9 +808,60 @@
       </div>
     </section>
 
-
-
-
+    <script>
+      // A/B test 2: section order. The hero always comes first; the arms differ only in where
+      // Publications sits, with the other sections keeping their relative order, so a difference
+      // between arms reads as an effect of the research section's position:
+      //   "ctl"    Experience, Projects, Publications, Education, Skills   (control, current page)
+      //   "rearly" Experience, Publications, Projects, Education, Skills
+      //   "rlast"  Experience, Projects, Education, Skills, Publications
+      // One stable bucket per visitor (localStorage "ord"), split in thirds, independent of the
+      // "ab" button test. Runs here, during parsing, so the page paints in its final order. The
+      // tracker below sends the arm as `ord` with the open.
+      (function () {
+        var ORDERS = {
+          ctl: ["experience", "projects", "research", "certificates", "skills"],
+          rearly: ["experience", "research", "projects", "certificates", "skills"],
+          rlast: ["experience", "projects", "certificates", "skills", "research"],
+        };
+        var ARMS = ["ctl", "rearly", "rlast"];
+        var ord = null;
+        try {
+          ord = localStorage.getItem("ord");
+          if (!ORDERS[ord]) {
+            ord = ARMS[Math.floor(Math.random() * ARMS.length)];
+            localStorage.setItem("ord", ord);
+          }
+        } catch (e) {
+          ord = ARMS[Math.floor(Math.random() * ARMS.length)]; // storage blocked: bucket, unstored
+        }
+        try {
+          document.documentElement.setAttribute("data-ord", ord);
+          if (ord === "ctl") return; // markup is already in control order
+          var ids = ORDERS[ord];
+          var last = document.getElementById("skills");
+          var parent = last.parentNode;
+          var anchor = last.nextSibling;
+          for (var i = 0; i < ids.length; i++) {
+            var sec = document.getElementById(ids[i]);
+            parent.insertBefore(sec, anchor);
+            // Keep the light-mode stripes alternating: gray first, as in the control.
+            sec.classList.remove("bg-gray-50", "bg-white");
+            sec.classList.add(i % 2 ? "bg-white" : "bg-gray-50");
+          }
+          // Nav links follow the page order (desktop bar and mobile menu); Home stays first.
+          var navCode = { experience: "nav-exp", projects: "nav-proj", research: "nav-pub", certificates: "nav-edu", skills: "nav-skills" };
+          var lists = document.querySelectorAll('nav [data-ev="nav-home"]');
+          for (var l = 0; l < lists.length; l++) {
+            var box = lists[l].parentNode;
+            for (var k = 0; k < ids.length; k++) {
+              var link = box.querySelector('[data-ev="' + navCode[ids[k]] + '"]');
+              if (link) box.appendChild(link);
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Phones hide the top bar: a floating globe button opens the language list as a
          bottom sheet. Filled and wired by js/i18n.js like the desktop switcher. -->
@@ -915,7 +966,7 @@
             d = localStorage.getItem("trackDevice");
           } catch (e) {}
 
-          // A/B test: the hero resume button label. "a" = control ("Resume"), "b" = "View Resume".
+          // A/B test 1: the hero resume button label. "a" = control ("Resume"), "b" = "View Resume".
           // One stable bucket per visitor (localStorage "ab"), split 50/50, sent with the open as
           // `ab` so the admin can compare opens, time on page and key-action clicks between the two.
           var ab = null;
@@ -939,7 +990,10 @@
             }
           } catch (e) {}
 
-          send({ p: p, r: r, s: s, d: d, ab: ab });
+          // Section-order arm, picked and applied by the script after the last section.
+          var ord = document.documentElement.getAttribute("data-ord");
+
+          send({ p: p, r: r, s: s, d: d, ab: ab, ord: ord });
 
           var IDLE = 60000;
           var banked = 0; // active ms before the current stretch

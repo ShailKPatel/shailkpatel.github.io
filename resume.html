@@ -168,19 +168,8 @@
             d = localStorage.getItem("trackDevice");
           } catch (e) {}
 
-          // A/B test bucket, set on the portfolio home page (see index.html). The resume page has
-          // no variant of its own, but it reports the same stable bucket so the admin can see how
-          // each variant goes on to use the resume (e.g. Download PDF). 50/50, stored in "ab".
-          var ab = null;
-          try {
-            ab = localStorage.getItem("ab");
-            if (ab !== "a" && ab !== "b") {
-              ab = Math.random() < 0.5 ? "a" : "b";
-              localStorage.setItem("ab", ab);
-            }
-          } catch (e) {
-            ab = Math.random() < 0.5 ? "a" : "b"; // storage blocked: still bucket, just not stored
-          }
+          // The hero button A/B test ended on 2026-12-17: forget the old bucket.
+          try { localStorage.removeItem("ab"); } catch (e) {}
 
           // Section-order arm from the portfolio home page, read only: a visitor who opens the
           // resume without having seen the portfolio has no arm and is left out of that test.
@@ -190,7 +179,21 @@
             if (ord !== "ctl" && ord !== "rearly" && ord !== "rlast") ord = null;
           } catch (e) {}
 
-          send({ p: p, r: r, s: s, d: d, ab: ab, ord: ord });
+          // Context for telling people from scripts (read by site-api lib/quality.ts): the browser's
+          // time zone (servers run on UTC), the site that linked here, navigator.webdriver (true in
+          // automated browsers) and the screen size.
+          var tz = null, ref = null, sc = null;
+          try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch (e) {}
+          try {
+            if (document.referrer) {
+              var refHost = new URL(document.referrer).hostname.toLowerCase();
+              if (refHost && refHost !== location.hostname) ref = refHost;
+            }
+          } catch (e) {}
+          try { sc = screen.width + "x" + screen.height; } catch (e) {}
+          var wd = navigator.webdriver ? 1 : null;
+
+          send({ p: p, r: r, s: s, d: d, ord: ord, tz: tz, ref: ref, wd: wd, sc: sc });
 
           var IDLE = 60000;
           var banked = 0; // active ms before the current stretch
@@ -207,6 +210,42 @@
           var ratios = {}; // section code -> current visible ratio
           var clicks = []; // [ [code, offsetMs], ... ], capped
           var sentClicks = 0;
+
+          // Human input, reading time and scroll depth, sent with the pings. Input means events a
+          // person makes (mouse movement, wheel, touch, keys, presses); a script that only loads or
+          // scrolls the page makes none. Reading means the page is visible, not idle, and has not
+          // scrolled for 1.5s or more: time spent looking at something rather than moving past it.
+          var human = 0;
+          var lastMove = 0;
+          var lastScroll = Date.now();
+          var readMs = 0;
+          var depth = 0;
+          function onHuman(e) {
+            if (e && e.isTrusted === false) return;
+            if (e && e.type === "mousemove") {
+              var at = Date.now();
+              if (at - lastMove < 500) return; // count movement in bursts, not every pixel
+              lastMove = at;
+            }
+            if (human < 100000) human++;
+          }
+          var humanEvents = ["mousemove", "mousedown", "wheel", "touchstart", "keydown"];
+          for (var hk = 0; hk < humanEvents.length; hk++) {
+            document.addEventListener(humanEvents[hk], onHuman, { passive: true, capture: true });
+          }
+          function measureDepth() {
+            try {
+              var full = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+              var seen = (window.scrollY || window.pageYOffset || 0) + window.innerHeight;
+              var pct = Math.min(100, Math.round((seen / full) * 100));
+              if (pct > depth) depth = pct;
+            } catch (e) {}
+          }
+          window.addEventListener("scroll", function () {
+            lastScroll = Date.now();
+            measureDepth();
+          }, { passive: true });
+          measureDepth();
 
           function visible() {
             return document.visibilityState !== "hidden";
@@ -264,6 +303,9 @@
               for (k in secBanked) if (secBanked[k] > 0) { so[k] = Math.round(secBanked[k]); any = true; }
               if (any) data.sec = JSON.stringify(so);
               if (clicks.length) data.cl = JSON.stringify(clicks);
+              data.hi = human;
+              data.rd = readMs;
+              data.sd = depth;
               send(data, hiding);
             }
           }
@@ -293,6 +335,8 @@
 
           settle();
           setInterval(function () {
+            var tick = Date.now();
+            if (visible() && tick - lastInput < IDLE && tick - lastScroll >= 1500) readMs += 1000;
             if (settle() >= next) {
               ping(false);
               next = next < 15000 ? 15000 : next + (next < 30000 ? 15000 : 30000);

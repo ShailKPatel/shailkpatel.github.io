@@ -815,9 +815,9 @@
       //   "ctl"    Experience, Projects, Publications, Education, Skills   (control, current page)
       //   "rearly" Experience, Publications, Projects, Education, Skills
       //   "rlast"  Experience, Projects, Education, Skills, Publications
-      // One stable bucket per visitor (localStorage "ord"), split in thirds, independent of the
-      // "ab" button test. Runs here, during parsing, so the page paints in its final order. The
-      // tracker below sends the arm as `ord` with the open.
+      // One stable bucket per visitor (localStorage "ord"), split in thirds. Runs here, during
+      // parsing, so the page paints in its final order. The tracker below sends the arm as `ord`
+      // with the open.
       (function () {
         var ORDERS = {
           ctl: ["experience", "projects", "research", "certificates", "skills"],
@@ -966,34 +966,27 @@
             d = localStorage.getItem("trackDevice");
           } catch (e) {}
 
-          // A/B test 1: the hero resume button label. "a" = control ("Resume"), "b" = "View Resume".
-          // One stable bucket per visitor (localStorage "ab"), split 50/50, sent with the open as
-          // `ab` so the admin can compare opens, time on page and key-action clicks between the two.
-          var ab = null;
-          try {
-            ab = localStorage.getItem("ab");
-            if (ab !== "a" && ab !== "b") {
-              ab = Math.random() < 0.5 ? "a" : "b";
-              localStorage.setItem("ab", ab);
-            }
-          } catch (e) {
-            ab = Math.random() < 0.5 ? "a" : "b"; // storage blocked: still bucket, just not stored
-          }
-          try {
-            if (ab === "b") {
-              // Drop data-i18n so the in-place translator does not revert the variant text.
-              var cta = document.querySelector('[data-ev="resume"] [data-i18n="hero.resume"]');
-              if (cta) {
-                cta.textContent = "View Resume";
-                cta.removeAttribute("data-i18n");
-              }
-            }
-          } catch (e) {}
+          // The hero button A/B test ended on 2026-12-17 ("Resume" kept): forget the old bucket.
+          try { localStorage.removeItem("ab"); } catch (e) {}
 
           // Section-order arm, picked and applied by the script after the last section.
           var ord = document.documentElement.getAttribute("data-ord");
 
-          send({ p: p, r: r, s: s, d: d, ab: ab, ord: ord });
+          // Context for telling people from scripts (read by site-api lib/quality.ts): the browser's
+          // time zone (servers run on UTC), the site that linked here, navigator.webdriver (true in
+          // automated browsers) and the screen size.
+          var tz = null, ref = null, sc = null;
+          try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch (e) {}
+          try {
+            if (document.referrer) {
+              var refHost = new URL(document.referrer).hostname.toLowerCase();
+              if (refHost && refHost !== location.hostname) ref = refHost;
+            }
+          } catch (e) {}
+          try { sc = screen.width + "x" + screen.height; } catch (e) {}
+          var wd = navigator.webdriver ? 1 : null;
+
+          send({ p: p, r: r, s: s, d: d, ord: ord, tz: tz, ref: ref, wd: wd, sc: sc });
 
           var IDLE = 60000;
           var banked = 0; // active ms before the current stretch
@@ -1012,6 +1005,42 @@
           var ratios = {}; // section code -> current visible ratio
           var clicks = []; // [ [code, offsetMs], ... ], capped
           var sentClicks = 0;
+
+          // Human input, reading time and scroll depth, sent with the pings. Input means events a
+          // person makes (mouse movement, wheel, touch, keys, presses); a script that only loads or
+          // scrolls the page makes none. Reading means the page is visible, not idle, and has not
+          // scrolled for 1.5s or more: time spent looking at something rather than moving past it.
+          var human = 0;
+          var lastMove = 0;
+          var lastScroll = Date.now();
+          var readMs = 0;
+          var depth = 0;
+          function onHuman(e) {
+            if (e && e.isTrusted === false) return;
+            if (e && e.type === "mousemove") {
+              var at = Date.now();
+              if (at - lastMove < 500) return; // count movement in bursts, not every pixel
+              lastMove = at;
+            }
+            if (human < 100000) human++;
+          }
+          var humanEvents = ["mousemove", "mousedown", "wheel", "touchstart", "keydown"];
+          for (var hk = 0; hk < humanEvents.length; hk++) {
+            document.addEventListener(humanEvents[hk], onHuman, { passive: true, capture: true });
+          }
+          function measureDepth() {
+            try {
+              var full = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+              var seen = (window.scrollY || window.pageYOffset || 0) + window.innerHeight;
+              var pct = Math.min(100, Math.round((seen / full) * 100));
+              if (pct > depth) depth = pct;
+            } catch (e) {}
+          }
+          window.addEventListener("scroll", function () {
+            lastScroll = Date.now();
+            measureDepth();
+          }, { passive: true });
+          measureDepth();
 
           function visible() {
             return document.visibilityState !== "hidden";
@@ -1069,6 +1098,9 @@
               for (k in secBanked) if (secBanked[k] > 0) { so[k] = Math.round(secBanked[k]); any = true; }
               if (any) data.sec = JSON.stringify(so);
               if (clicks.length) data.cl = JSON.stringify(clicks);
+              data.hi = human;
+              data.rd = readMs;
+              data.sd = depth;
               send(data, hiding);
             }
           }
@@ -1098,6 +1130,8 @@
 
           settle();
           setInterval(function () {
+            var tick = Date.now();
+            if (visible() && tick - lastInput < IDLE && tick - lastScroll >= 1500) readMs += 1000;
             if (settle() >= next) {
               ping(false);
               next = next < 15000 ? 15000 : next + (next < 30000 ? 15000 : 30000);
